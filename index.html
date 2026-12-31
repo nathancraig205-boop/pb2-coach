@@ -2,7 +2,7 @@
 <html lang="en" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
   <title>PB II Coach — Trainer &amp; Dietitian</title>
   <meta name="theme-color" content="#09090B" />
   <link rel="manifest" href="./manifest.json" />
@@ -47,12 +47,40 @@
     .tab-active { color: #EF4444; }
     .glass-bar { background: rgba(17, 17, 20, 0.94); backdrop-filter: blur(12px); }
     .num { font-variant-numeric: tabular-nums; }
+    header.safe-top { padding-top: max(0.75rem, env(safe-area-inset-top)); }
+    nav.safe-bottom { padding-bottom: max(0.45rem, env(safe-area-inset-bottom)); }
+    main.safe-main { padding-bottom: calc(6.5rem + env(safe-area-inset-bottom)); }
+    @media (min-width: 768px) { main.safe-main { padding-bottom: 2.5rem; } }
+    button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, a:focus-visible {
+      outline: 2px solid #EF4444;
+      outline-offset: 2px;
+    }
+    .text-zinc-500 { color: #A1A1AA !important; }
+    .gym-btn { min-height: 50px; }
+    .gym-btn-lg { min-height: 54px; }
+    .mnav-btn[aria-current="page"]::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 22%;
+      right: 22%;
+      height: 2.5px;
+      border-radius: 999px;
+      background: #EF4444;
+    }
+    #restTimerBar {
+      bottom: calc(4.85rem + env(safe-area-inset-bottom));
+      transition: transform 0.2s ease, opacity 0.2s ease;
+    }
+    @media (min-width: 768px) { #restTimerBar { bottom: 1.25rem; } }
+    #restTimerBar.timer-collapsed .timer-expand-only { display: none; }
+    #restTimerBar.timer-collapsed { width: auto; min-width: 170px; padding: 0.5rem 0.75rem; }
   </style>
 </head>
-<body class="min-h-screen bg-bg text-zinc-100 flex flex-col">
+<body class="min-h-[100dvh] bg-bg text-zinc-100 flex flex-col">
 
   <!-- Top Header -->
-  <header class="sticky top-0 z-30 glass-bar border-b border-line px-4 py-3">
+  <header class="sticky top-0 z-30 glass-bar border-b border-line px-4 pb-3 safe-top">
     <div class="max-w-6xl mx-auto flex items-center justify-between gap-3">
       <div class="flex items-center gap-2.5 min-w-0">
         <div class="w-9 h-9 rounded-xl bg-red-600/15 border border-red-600/30 flex items-center justify-center shrink-0">
@@ -88,33 +116,56 @@
     </div>
   </header>
 
-  <!-- Rest Timer Floating Bar -->
-  <div id="restTimerBar" class="hidden fixed bottom-20 md:bottom-5 right-4 z-40 w-72 max-w-[calc(100vw-2rem)] bg-panel border border-red-600/40 rounded-2xl shadow-2xl p-3.5">
-    <div class="flex items-center justify-between mb-2">
-      <span class="text-xs font-bold text-red-500 uppercase tracking-wider flex items-center gap-1.5"><i data-lucide="timer" class="w-3.5 h-3.5"></i>Rest Timer</span>
-      <button id="closeTimerBtn" class="text-zinc-400 hover:text-white p-0.5"><i data-lucide="x" class="w-4 h-4"></i></button>
+  <!-- Rest Timer Sticky Pill / Bottom Sheet -->
+  <div id="restTimerBar" class="hidden fixed right-3 md:right-5 z-40 w-[19rem] max-w-[calc(100vw-1.5rem)] bg-panel border border-red-600/45 rounded-2xl shadow-2xl p-3.5" role="region" aria-label="Rest timer">
+    <div class="flex items-center justify-between gap-2">
+      <button id="timerCollapseBtn" type="button" class="flex items-center gap-1.5 text-xs font-bold text-red-400 uppercase tracking-wider min-h-[36px]" aria-label="Collapse or expand rest timer">
+        <i data-lucide="timer" class="w-4 h-4"></i>
+        <span>Rest</span>
+        <span id="timerCompactTime" class="hidden text-white num font-extrabold ml-1">03:00</span>
+      </button>
+      <div class="flex items-center gap-1">
+        <button id="timerSoundToggle" type="button" class="p-2 rounded-lg text-zinc-300 hover:text-white hover:bg-zinc-800 min-w-[36px] min-h-[36px] flex items-center justify-center" aria-label="Toggle timer sound" title="Sound">
+          <i data-lucide="volume-2" class="w-3.5 h-3.5"></i>
+        </button>
+        <button id="timerVibeToggle" type="button" class="p-2 rounded-lg text-zinc-300 hover:text-white hover:bg-zinc-800 min-w-[36px] min-h-[36px] flex items-center justify-center" aria-label="Toggle timer vibration" title="Vibrate">
+          <i data-lucide="smartphone" class="w-3.5 h-3.5"></i>
+        </button>
+        <button id="closeTimerBtn" type="button" class="p-2 rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-800 min-w-[36px] min-h-[36px] flex items-center justify-center" aria-label="Close rest timer"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
     </div>
-    <div class="text-3xl font-extrabold text-center text-white num tracking-tight my-1" id="timerDisplay">03:00</div>
-    <div class="w-full h-1.5 bg-zinc-800 rounded-full overflow-hidden mb-3">
-      <div id="timerProgress" class="h-full bg-red-500 transition-all duration-300" style="width: 100%"></div>
-    </div>
-    <div class="grid grid-cols-4 gap-1.5 mb-2.5">
-      <button class="timer-preset py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-[11px] font-semibold" data-sec="90">90s</button>
-      <button class="timer-preset py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-[11px] font-semibold" data-sec="120">2m</button>
-      <button class="timer-preset py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-[11px] font-semibold" data-sec="180">3m</button>
-      <button class="timer-preset py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-[11px] font-semibold" data-sec="240">4m</button>
-    </div>
-    <div class="flex gap-2">
-      <button id="timerStartPause" class="flex-1 py-1.5 rounded-lg bg-red-600 hover:bg-red-500 text-white font-bold text-xs transition">Start</button>
-      <button id="timerReset" class="px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-200 font-semibold text-xs transition">Reset</button>
+    <div class="timer-expand-only mt-1">
+      <div class="text-4xl font-black text-center text-white num tracking-tight my-1" id="timerDisplay">03:00</div>
+      <div class="w-full h-2 bg-zinc-800 rounded-full overflow-hidden mb-3">
+        <div id="timerProgress" class="h-full bg-red-500 transition-all duration-300" style="width: 100%"></div>
+      </div>
+      <div class="grid grid-cols-4 gap-1.5 mb-2">
+        <button type="button" class="timer-preset min-h-[42px] rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs font-bold num" data-sec="90">90s</button>
+        <button type="button" class="timer-preset min-h-[42px] rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs font-bold num" data-sec="120">2m</button>
+        <button type="button" class="timer-preset min-h-[42px] rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs font-bold num" data-sec="180">3m</button>
+        <button type="button" class="timer-preset min-h-[42px] rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs font-bold num" data-sec="240">4m</button>
+      </div>
+      <div class="grid grid-cols-2 gap-1.5 mb-2.5">
+        <button type="button" id="timerMinus30" class="min-h-[42px] rounded-xl bg-card hover:bg-zinc-800 border border-line text-xs font-bold text-zinc-200 num">−30s</button>
+        <button type="button" id="timerPlus30" class="min-h-[42px] rounded-xl bg-card hover:bg-zinc-800 border border-line text-xs font-bold text-zinc-200 num">+30s</button>
+      </div>
+      <div class="flex gap-2">
+        <button type="button" id="timerStartPause" class="flex-1 gym-btn rounded-xl bg-red-600 hover:bg-red-500 text-white font-bold text-sm transition">Start</button>
+        <button type="button" id="timerReset" class="px-4 gym-btn rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 font-semibold text-xs transition">Reset</button>
+      </div>
     </div>
   </div>
 
   <!-- Toast Container -->
-  <div id="toast" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-xl bg-white text-zinc-950 text-xs font-bold shadow-xl transition-all"></div>
+  <div id="toast" role="status" aria-live="polite" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-50 max-w-[92vw] px-4 py-2.5 rounded-xl bg-zinc-100 text-zinc-950 text-xs font-bold shadow-2xl flex items-center gap-3"></div>
+  <div id="swUpdateBanner" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-50 max-w-[92vw] px-4 py-2.5 rounded-xl bg-panel border border-red-500/60 text-white text-xs font-bold shadow-2xl flex items-center gap-3">
+    <span>Update available</span>
+    <button id="swReloadBtn" type="button" class="px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-500 text-white text-xs font-extrabold">Tap to reload</button>
+    <button id="swDismissBtn" type="button" class="text-zinc-400 hover:text-white p-1" aria-label="Dismiss update notice">✕</button>
+  </div>
 
   <!-- Main Content -->
-  <main class="flex-1 w-full max-w-6xl mx-auto px-4 pt-4 pb-24 md:pb-10">
+  <main class="flex-1 w-full max-w-6xl mx-auto px-4 pt-4 safe-main">
 
     <!-- ==================== DASHBOARD / COACH ==================== -->
     <section id="tab-dashboard" class="tab-view space-y-5">
@@ -209,7 +260,30 @@
 
       <!-- Quick Weigh-in + Quick Water/Supp -->
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div class="rounded-2xl bg-panel border border-line p-4 space-y-3">
+              <!-- Coach's Call (Quarterback) + Daily Health Connect / Check-In -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div id="dashQuarterbackCard" class="rounded-2xl bg-panel border border-red-600/35 p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-sm font-extrabold text-white flex items-center gap-2"><i data-lucide="compass" class="w-4 h-4 text-red-500"></i>Coach's Call</h3>
+            <span id="dashQbBadge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-zinc-800 border border-line text-zinc-300 num">Ready</span>
+          </div>
+          <p id="dashQbText" class="text-xs text-zinc-300 leading-relaxed">Generate today's Morning Gameplan from your live logs, ACWR, macros, and recovery feed.</p>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" id="dashOpenAiBtn" class="gym-btn flex-1 px-4 rounded-xl bg-red-600 hover:bg-red-500 text-xs font-bold text-white transition">Open AI Coach</button>
+            <button type="button" id="dashGameplanBtn" class="gym-btn px-4 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-line text-xs font-bold text-zinc-100 transition">Gameplan</button>
+          </div>
+        </div>
+
+        <div id="dashHealthCard" class="rounded-2xl bg-panel border border-line p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <h3 class="text-sm font-extrabold text-white flex items-center gap-2"><i data-lucide="heart-pulse" class="w-4 h-4 text-red-400"></i>Health Connect Feed</h3>
+            <span id="dashHealthSourceBadge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-zinc-800 border border-line text-zinc-300">Standalone PWA</span>
+          </div>
+          <div id="dashHealthBody" class="space-y-2.5 text-xs"></div>
+        </div>
+      </div>
+
+<div class="rounded-2xl bg-panel border border-line p-4 space-y-3">
           <div class="flex items-center justify-between">
             <h3 class="text-sm font-bold text-white flex items-center gap-2"><i data-lucide="scale" class="w-4 h-4 text-zinc-300"></i>Quick Weigh-In</h3>
             <button onclick="switchTab('progress')" class="text-[11px] font-semibold text-red-500 hover:underline">Full Trend</button>
@@ -331,7 +405,7 @@
           <h3 class="text-sm font-bold text-white flex items-center gap-2"><i data-lucide="clock" class="w-4 h-4 text-red-500"></i>Session Completion &amp; sRPE</h3>
           <div class="flex items-center gap-2">
             <span class="text-xs font-bold text-zinc-100 num" id="sessionAUBadge">AU: 0</span>
-            <button id="toggleDayCompleteBtn" type="button" class="px-2.5 py-1 rounded-lg text-[11px] font-bold border transition"></button>
+            <button id="toggleDayCompleteBtn" data-gym="primary" type="button" class="px-2.5 py-1 rounded-lg text-[11px] font-bold border transition"></button>
           </div>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -677,6 +751,38 @@
 
     <!-- ==================== TOOLS & REFERENCE ==================== -->
     <section id="tab-tools" class="tab-view hidden space-y-4">
+      <!-- Barbell Plate Calculator (incl. 55-lb Plates) -->
+      <div class="rounded-2xl bg-panel border border-red-600/35 p-4 sm:p-5 space-y-4" id="plateCalcCard">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-base font-extrabold text-white flex items-center gap-2"><i data-lucide="disc" class="w-5 h-5 text-red-500"></i>Barbell Plate Calculator</h3>
+            <p class="text-xs text-zinc-400">Supports 55 lb plates, editable bar weight, and live lb/kg unit sync.</p>
+          </div>
+          <span id="plateUnitBadge" class="px-2.5 py-1 rounded-full bg-zinc-800 border border-line text-xs font-bold text-zinc-200 num">lb</span>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <label class="block space-y-1 col-span-2 sm:col-span-2">
+            <span class="text-[11px] font-semibold text-zinc-300">Target Weight (<span id="plateTargetUnitLabel">lb</span>)</span>
+            <div class="flex gap-1.5">
+              <button type="button" id="plateStepDown" class="min-w-[48px] gym-btn rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-line text-sm font-black text-white num" aria-label="Decrease target weight">−</button>
+              <input id="plateTargetInput" type="number" step="0.5" min="0" value="315" class="flex-1 min-w-0 gym-btn rounded-xl bg-card border border-line px-3 text-center text-lg font-extrabold text-white num outline-none focus:border-red-500" />
+              <button type="button" id="plateStepUp" class="min-w-[48px] gym-btn rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-line text-sm font-black text-white num" aria-label="Increase target weight">+</button>
+            </div>
+          </label>
+          <label class="block space-y-1 col-span-2 sm:col-span-2">
+            <span class="text-[11px] font-semibold text-zinc-300">Barbell Weight</span>
+            <select id="plateBarSelect" class="w-full gym-btn rounded-xl bg-card border border-line px-3 text-sm font-bold text-white num outline-none focus:border-red-500"></select>
+          </label>
+        </div>
+
+        <div class="space-y-1.5">
+          <span class="text-[11px] font-semibold text-zinc-300">Available Plates (tap to toggle)</span>
+          <div id="plateInventoryToggles" class="flex flex-wrap gap-1.5"></div>
+        </div>
+
+        <div id="plateCalcOutput" class="rounded-2xl bg-card border border-line p-4 space-y-3"></div>
+      </div>
       <!-- 1RM & RPE Matrix Calculator -->
       <div class="rounded-2xl bg-panel border border-line p-4 sm:p-5 space-y-4">
         <div>
@@ -840,10 +946,10 @@
             <span class="text-[11px] font-semibold text-zinc-300">Model (Free-Tier Eligible)</span>
             <div class="flex gap-1.5">
               <select id="aiModelSelect" class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-card border border-line text-xs text-white focus:outline-none focus:border-red-500">
-                <option value="gemini-3.8-flash">gemini-3.8-flash (Recommended)</option>
+                <option value="gemini-2.5-flash">gemini-2.5-flash (Recommended)</option>
+                <option value="gemini-3.8-flash">gemini-3.8-flash</option>
                 <option value="gemini-4-hydrogen">gemini-4-hydrogen</option>
                 <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite</option>
-                <option value="gemini-2.5-flash">gemini-2.5-flash</option>
                 <option value="custom">Custom model ID…</option>
               </select>
               <input id="aiCustomModelInput" type="text" placeholder="model-id" class="hidden flex-1 min-w-0 px-3 py-2 rounded-xl bg-card border border-line text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-red-500" />
@@ -880,6 +986,31 @@
           <textarea id="aiMemoryNotes" rows="2" class="w-full px-3 py-2 rounded-xl bg-card border border-line text-xs text-zinc-300 placeholder-zinc-500 focus:outline-none focus:border-red-500" placeholder="Key takeaways saved from past check-ins…"></textarea>
         </label>
       </div>
+
+      <!-- Daily Health Feed + Quarterback Action Cards -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+        <div id="aiHealthFeedCard" class="rounded-2xl bg-card border border-line p-3.5 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-xs font-extrabold text-white flex items-center gap-1.5"><i data-lucide="heart-pulse" class="w-3.5 h-3.5 text-red-400"></i>Daily Health Feed</h3>
+            <div class="flex items-center gap-1.5">
+              <span id="aiHealthBadge" class="px-2 py-0.5 rounded-full bg-zinc-800 text-[10px] font-bold text-zinc-300">Standalone</span>
+              <button type="button" id="aiHealthSyncNowBtn" class="px-2.5 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 border border-line text-[10px] font-bold text-zinc-100">Sync Now</button>
+            </div>
+          </div>
+          <div id="aiHealthSummary" class="text-[11px] text-zinc-300 leading-relaxed">No health feed metrics logged today.</div>
+        </div>
+        <div class="rounded-2xl bg-card border border-red-600/30 p-3.5 flex flex-col justify-between gap-2">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-xs font-extrabold text-white flex items-center gap-1.5"><i data-lucide="sparkles" class="w-3.5 h-3.5 text-red-400"></i>Morning Gameplan</h3>
+            <span id="aiGameplanDate" class="text-[10px] text-zinc-400 num"></span>
+          </div>
+          <p class="text-[11px] text-zinc-400">One daily briefing combining PB II week, ACWR, macros, and 7-day recovery metrics.</p>
+          <button type="button" id="aiGenerateGameplanBtn" class="gym-btn w-full rounded-xl bg-red-600 hover:bg-red-500 text-xs font-bold text-white transition">Generate Morning Gameplan</button>
+        </div>
+      </div>
+
+      <!-- Pending Quarterback Action Cards (Apply w/ Undo or Dismiss) -->
+      <div id="aiActionCardsContainer" class="hidden space-y-2.5"></div>
 
       <!-- Offline Pending Queue Card -->
       <div id="aiQueueCard" class="hidden rounded-2xl bg-card border border-red-600/35 p-3.5 space-y-2">
@@ -921,13 +1052,13 @@
   </main>
 
   <!-- Mobile Bottom Navigation -->
-  <nav class="md:hidden fixed bottom-0 left-0 right-0 z-30 glass-bar border-t border-line grid grid-cols-6 py-1.5 px-0.5" aria-label="Mobile navigation">
-    <button data-tab="dashboard" class="mnav-btn flex flex-col items-center gap-0.5 py-1 text-[10px] font-semibold"><i data-lucide="layout-dashboard" class="w-4 h-4"></i><span>Coach</span></button>
-    <button data-tab="workout" class="mnav-btn flex flex-col items-center gap-0.5 py-1 text-[10px] font-semibold"><i data-lucide="dumbbell" class="w-4 h-4"></i><span>Train</span></button>
-    <button data-tab="nutrition" class="mnav-btn flex flex-col items-center gap-0.5 py-1 text-[10px] font-semibold"><i data-lucide="utensils" class="w-4 h-4"></i><span>Fuel</span></button>
-    <button data-tab="progress" class="mnav-btn flex flex-col items-center gap-0.5 py-1 text-[10px] font-semibold"><i data-lucide="trending-up" class="w-4 h-4"></i><span>Stats</span></button>
-    <button data-tab="aicoach" class="mnav-btn relative flex flex-col items-center gap-0.5 py-1 text-[10px] font-semibold"><i data-lucide="message-square" class="w-4 h-4"></i><span>AI</span><span id="aiMobBadge" class="hidden absolute top-0.5 right-2.5 w-2 h-2 rounded-full bg-red-500"></span></button>
-    <button data-tab="tools" class="mnav-btn flex flex-col items-center gap-0.5 py-1 text-[10px] font-semibold"><i data-lucide="calculator" class="w-4 h-4"></i><span>Tools</span></button>
+  <nav class="md:hidden fixed bottom-0 left-0 right-0 z-30 glass-bar border-t border-line grid grid-cols-6 pt-1 px-0.5 safe-bottom" aria-label="Mobile navigation">
+    <button data-tab="dashboard" class="mnav-btn relative min-h-[50px] flex flex-col items-center justify-center gap-0.5 py-1 text-[10px] font-semibold"><i data-lucide="layout-dashboard" class="w-4 h-4"></i><span>Coach</span></button>
+    <button data-tab="workout" class="mnav-btn relative min-h-[50px] flex flex-col items-center justify-center gap-0.5 py-1 text-[10px] font-semibold"><i data-lucide="dumbbell" class="w-4 h-4"></i><span>Train</span></button>
+    <button data-tab="nutrition" class="mnav-btn relative min-h-[50px] flex flex-col items-center justify-center gap-0.5 py-1 text-[10px] font-semibold"><i data-lucide="utensils" class="w-4 h-4"></i><span>Fuel</span></button>
+    <button data-tab="progress" class="mnav-btn relative min-h-[50px] flex flex-col items-center justify-center gap-0.5 py-1 text-[10px] font-semibold"><i data-lucide="trending-up" class="w-4 h-4"></i><span>Stats</span></button>
+    <button data-tab="aicoach" class="mnav-btn relative min-h-[50px] flex flex-col items-center justify-center gap-0.5 py-1 text-[10px] font-semibold"><i data-lucide="message-square" class="w-4 h-4"></i><span>AI</span><span id="aiMobBadge" class="hidden absolute top-0.5 right-2.5 w-2 h-2 rounded-full bg-red-500"></span></button>
+    <button data-tab="tools" class="mnav-btn relative min-h-[50px] flex flex-col items-center justify-center gap-0.5 py-1 text-[10px] font-semibold"><i data-lucide="calculator" class="w-4 h-4"></i><span>Tools</span></button>
   </nav>
 
   <!-- In-Page Modal (Reset Confirmation / Exercise Swap) -->
@@ -1082,7 +1213,7 @@
         weights: [],         // [{date, weightLb, waistIn, note}]
         ai: {
           apiKey: '',
-          model: 'gemini-3.8-flash',
+          model: 'gemini-2.5-flash',
           customModel: '',
           persona: 'crowder',
           autoSync: true,
@@ -1090,21 +1221,72 @@
           memory: '',
           lastSyncAt: '',
           messages: [],
-          queue: []
+          queue: [],
+          pendingActions: [],
+          lastGameplanDate: ''
+        },
+        healthMetrics: {},   // YYYY-MM-DD -> { steps, sleepMin, rhr, hrv, activeCal, source, syncedAt }
+        healthSync: {
+          lastAutoSyncDate: '',
+          lastSyncAt: '',
+          lastSource: 'standalone',
+          status: 'standalone',
+          dismissedDate: ''
+        },
+        platePrefs: {
+          lb: { bar: 45, enabled: [55, 45, 35, 25, 15, 10, 5, 2.5] },
+          kg: { bar: 20, enabled: [25, 20, 15, 10, 5, 2.5, 1.25] }
+        },
+        restTimer: {
+          totalSec: 180,
+          endTimestamp: 0,
+          pausedLeft: 180,
+          running: false,
+          sound: true,
+          vibrate: true,
+          collapsed: false
         }
       };
+    }
+
+    // Non-destructive guard: strips any legacy Faith/Companion keys from imported/stored JSON
+    const LEGACY_FAITH_KEYS = ['faith', 'catholic', 'companion', 'rosary', 'prayer', 'prayers', 'liturgy', 'novena', 'scripture', 'massReadings', 'confession', 'faithTab', 'faithLog', 'faithNotes', 'catholicCompanion'];
+    function sanitizeLegacyKeys(obj) {
+      if (!obj || typeof obj !== 'object') return obj;
+      LEGACY_FAITH_KEYS.forEach(k => { if (k in obj) delete obj[k]; });
+      Object.keys(obj).forEach(k => {
+        if (/^(faith|catholic|rosary|novena|liturgy)/i.test(k)) delete obj[k];
+      });
+      return obj;
+    }
+
+    function deepMergeState(parsed) {
+      const clean = sanitizeLegacyKeys(parsed && typeof parsed === 'object' ? { ...parsed } : {});
+      const def = defaultState();
+      const merged = Object.assign({}, def, clean, {
+        profile: Object.assign({}, def.profile, clean.profile || {}),
+        ai: Object.assign({}, def.ai, clean.ai || {}),
+        healthMetrics: Object.assign({}, def.healthMetrics, clean.healthMetrics || {}),
+        healthSync: Object.assign({}, def.healthSync, clean.healthSync || {}),
+        platePrefs: {
+          lb: Object.assign({}, def.platePrefs.lb, (clean.platePrefs && clean.platePrefs.lb) || {}),
+          kg: Object.assign({}, def.platePrefs.kg, (clean.platePrefs && clean.platePrefs.kg) || {})
+        },
+        restTimer: Object.assign({}, def.restTimer, clean.restTimer || {})
+      });
+      if (!Array.isArray(merged.ai.messages)) merged.ai.messages = [];
+      if (!Array.isArray(merged.ai.queue)) merged.ai.queue = [];
+      if (!Array.isArray(merged.ai.pendingActions)) merged.ai.pendingActions = [];
+      if (!Array.isArray(merged.platePrefs.lb.enabled)) merged.platePrefs.lb.enabled = [...def.platePrefs.lb.enabled];
+      if (!Array.isArray(merged.platePrefs.kg.enabled)) merged.platePrefs.kg.enabled = [...def.platePrefs.kg.enabled];
+      return merged;
     }
 
     function loadState() {
       try {
         const raw = localStorage.getItem(STORE_KEY);
         if (!raw) return defaultState();
-        const parsed = JSON.parse(raw);
-        const def = defaultState();
-        return Object.assign(def, parsed, {
-          profile: Object.assign(def.profile, parsed.profile || {}),
-          ai: Object.assign(def.ai, parsed.ai || {})
-        });
+        return deepMergeState(JSON.parse(raw));
       } catch (e) {
         return defaultState();
       }
@@ -1272,12 +1454,25 @@
       return windowVals.reduce((a, b) => a + b, 0) / windowVals.length;
     }
 
-    function toast(msg) {
+    function toast(msg, ms = 2600) {
       const el = document.getElementById('toast');
-      el.textContent = msg;
+      el.innerHTML = `<span>${escapeHtml(msg)}</span>`;
       el.classList.remove('hidden');
       clearTimeout(toast._t);
-      toast._t = setTimeout(() => el.classList.add('hidden'), 2400);
+      toast._t = setTimeout(() => el.classList.add('hidden'), ms);
+    }
+    function toastUndo(msg, onUndo, ms = 8000) {
+      const el = document.getElementById('toast');
+      el.innerHTML = `<span>${escapeHtml(msg)}</span><button type="button" id="toastUndoBtn" class="px-2.5 py-1 rounded-lg bg-red-600 text-white font-extrabold text-[11px] shrink-0">Undo</button>`;
+      el.classList.remove('hidden');
+      const btn = document.getElementById('toastUndoBtn');
+      if (btn) btn.onclick = () => {
+        clearTimeout(toast._t);
+        el.classList.add('hidden');
+        try { onUndo(); } catch (e) {}
+      };
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => el.classList.add('hidden'), ms);
     }
 
     function escapeHtml(s) {
@@ -1301,6 +1496,12 @@
         const active = b.dataset.tab === tab;
         b.classList.toggle('text-red-500', active);
         b.classList.toggle('text-zinc-400', !active);
+        if (active) b.setAttribute('aria-current', 'page');
+        else b.removeAttribute('aria-current');
+      });
+      document.querySelectorAll('.nav-btn').forEach(b => {
+        if (b.dataset.tab === tab) b.setAttribute('aria-current', 'page');
+        else b.removeAttribute('aria-current');
       });
       renderCurrentTab();
     }
@@ -1314,47 +1515,101 @@
       if (state.activeTab === 'nutrition') renderNutrition();
       if (state.activeTab === 'progress') renderProgress();
       if (state.activeTab === 'aicoach') renderAiCoach();
-      if (state.activeTab === 'tools') renderTools();
+      if (state.activeTab === 'tools') { renderTools(); if (typeof renderPlateCalculator === 'function') renderPlateCalculator(); }
       updateAiBadges();
       if (window.lucide) lucide.createIcons();
     }
 
     // =========================================================================
-    // REST TIMER (Web Audio chime)
+    // REST TIMER (Persistent endTimestamp + Audio + Vibration + Keyboard Collapse)
     // =========================================================================
-    let timerTotal = 180, timerLeft = 180, timerInt = null;
+    let timerTotal = (state.restTimer && state.restTimer.totalSec) || 180;
+    let timerLeft = (state.restTimer && state.restTimer.pausedLeft) || 180;
+    let timerInt = null;
+    function syncTimerStateFromStorage() {
+      const rt = state.restTimer || {};
+      timerTotal = Number(rt.totalSec) || 180;
+      if (rt.running && rt.endTimestamp > Date.now()) {
+        timerLeft = Math.max(0, Math.ceil((rt.endTimestamp - Date.now()) / 1000));
+        return true;
+      }
+      if (rt.running && rt.endTimestamp && rt.endTimestamp <= Date.now()) {
+        rt.running = false; rt.endTimestamp = 0; rt.pausedLeft = 0; timerLeft = 0; saveState();
+      } else {
+        timerLeft = typeof rt.pausedLeft === 'number' ? rt.pausedLeft : timerTotal;
+      }
+      return false;
+    }
+    function persistTimer(running) {
+      if (!state.restTimer) state.restTimer = defaultState().restTimer;
+      state.restTimer.totalSec = timerTotal;
+      state.restTimer.running = !!running;
+      state.restTimer.endTimestamp = running ? Date.now() + timerLeft * 1000 : 0;
+      state.restTimer.pausedLeft = timerLeft;
+      saveState();
+    }
     function beep() {
+      if (state.restTimer && state.restTimer.sound === false) return;
       try {
         const ctx = new (window.AudioContext || window.webkitAudioContext)();
         const o = ctx.createOscillator(), g = ctx.createGain();
         o.type = 'sine'; o.frequency.value = 880;
-        g.gain.setValueAtTime(0.12, ctx.currentTime);
+        g.gain.setValueAtTime(0.14, ctx.currentTime);
         g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.45);
         o.connect(g); g.connect(ctx.destination);
         o.start(); o.stop(ctx.currentTime + 0.45);
       } catch (e) {}
     }
+    function triggerTimerFeedback() {
+      beep();
+      if (state.restTimer && state.restTimer.vibrate !== false && navigator.vibrate) {
+        try { navigator.vibrate([220, 100, 220]); } catch (e) {}
+      }
+    }
     function updateTimerUI() {
       const m = String(Math.floor(timerLeft / 60)).padStart(2, '0');
       const s = String(timerLeft % 60).padStart(2, '0');
       document.getElementById('timerDisplay').textContent = `${m}:${s}`;
+      const cTime = document.getElementById('timerCompactTime');
+      if (cTime) cTime.textContent = `${m}:${s}`;
       document.getElementById('headerTimerText').textContent = timerInt ? `${m}:${s}` : 'Rest';
-      document.getElementById('timerProgress').style.width = `${timerTotal ? (timerLeft / timerTotal) * 100 : 0}%`;
+      document.getElementById('timerProgress').style.width = `${timerTotal ? Math.min(100, (timerLeft / timerTotal) * 100) : 0}%`;
       document.getElementById('timerStartPause').textContent = timerInt ? 'Pause' : 'Start';
+      const snd = document.getElementById('timerSoundToggle');
+      const vib = document.getElementById('timerVibeToggle');
+      if (snd) snd.classList.toggle('opacity-40', state.restTimer && state.restTimer.sound === false);
+      if (vib) vib.classList.toggle('opacity-40', state.restTimer && state.restTimer.vibrate === false);
+      const bar = document.getElementById('restTimerBar');
+      if (bar) {
+        const col = !!(state.restTimer && state.restTimer.collapsed);
+        bar.classList.toggle('timer-collapsed', col);
+        if (cTime) cTime.classList.toggle('hidden', !col);
+      }
     }
     function startRestTimer(sec) {
       if (sec) { timerTotal = sec; timerLeft = sec; }
+      if (timerLeft <= 0) timerLeft = timerTotal || 180;
       document.getElementById('restTimerBar').classList.remove('hidden');
+      persistTimer(true);
       clearInterval(timerInt);
       timerInt = setInterval(() => {
-        timerLeft = Math.max(0, timerLeft - 1);
+        const end = (state.restTimer && state.restTimer.endTimestamp) || 0;
+        timerLeft = end ? Math.max(0, Math.ceil((end - Date.now()) / 1000)) : Math.max(0, timerLeft - 1);
         updateTimerUI();
         if (timerLeft === 0) {
           clearInterval(timerInt); timerInt = null;
-          beep(); toast('Rest complete — ready for next set!');
+          persistTimer(false);
+          triggerTimerFeedback();
+          toast('Rest complete — ready for next set!', 4000);
           updateTimerUI();
         }
-      }, 1000);
+      }, 500);
+      updateTimerUI();
+    }
+    function adjustRestTimer(deltaSec) {
+      timerLeft = Math.max(10, timerLeft + deltaSec);
+      timerTotal = Math.max(timerTotal, timerLeft);
+      persistTimer(!!timerInt);
       updateTimerUI();
     }
 
@@ -1372,6 +1627,8 @@
 
       document.getElementById('todayDateLabel').textContent = new Date().toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
       document.getElementById('coachGreeting').textContent = `Week ${wk.week}: ${wk.blockType}`;
+      if (typeof renderDashboardQuarterback === 'function') renderDashboardQuarterback();
+      if (typeof renderHealthFeedUI === 'function') renderHealthFeedUI();
       document.getElementById('kpiTonnage').textContent = fmtWeight(wTotals.tonnage);
       document.getElementById('kpiSetsReps').textContent = `${wTotals.sets} sets • ${wTotals.reps} reps`;
       document.getElementById('kpiCalories').textContent = `${Math.round(sum.cal).toLocaleString()} kcal`;
@@ -1527,7 +1784,13 @@
                 <div class="text-[10px] uppercase text-zinc-400 font-semibold">e1RM</div>
                 <div class="text-sm font-extrabold text-zinc-100 num">${bestE1RM > 0 ? fmtWeight(bestE1RM) : '—'}</div>
               </div>
-              <button onclick="startRestTimer(180)" class="p-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-line text-zinc-100" title="Start 3m rest timer">
+              <button type="button" onclick="openExercisePlateModal('${key}')" class="min-w-[44px] min-h-[44px] p-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-line text-zinc-100 flex items-center justify-center" title="Plate calculator (incl. 55 lb)" aria-label="Open plate calculator">
+                <i data-lucide="disc" class="w-4 h-4"></i>
+              </button>
+              <button type="button" onclick="openExerciseSwapModal('${key}', '${escapeHtml(name).replace(/'/g, '')}')" class="min-w-[44px] min-h-[44px] p-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-line text-zinc-100 flex items-center justify-center" title="Optional exercise swap" aria-label="Swap exercise">
+                <i data-lucide="arrow-left-right" class="w-4 h-4"></i>
+              </button>
+              <button type="button" onclick="startRestTimer(180)" class="min-w-[44px] min-h-[44px] p-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-line text-zinc-100 flex items-center justify-center" title="Start 3m rest timer" aria-label="Start 3 minute rest timer">
                 <i data-lucide="timer" class="w-4 h-4"></i>
               </button>
             </div>
@@ -1553,7 +1816,11 @@
                   <tr>
                     <td class="py-1.5 font-bold text-zinc-400">${i + 1}</td>
                     <td class="py-1.5 pr-1.5">
-                      <input type="number" step="0.5" value="${dispW}" placeholder="0" onchange="updateSet('${key}', ${i}, 'weight', this.value)" class="w-full min-w-[72px] bg-zinc-900 border border-line rounded-lg px-2 py-1.5 text-white num font-semibold outline-none focus:border-red-600" />
+                      <div class="flex items-center gap-1 min-w-[128px]">
+                        <button type="button" onclick="stepSetWeight('${key}', ${i}, -1)" class="min-w-[34px] min-h-[42px] rounded-lg bg-zinc-800 hover:bg-zinc-700 border border-line text-xs font-black text-zinc-200 num" aria-label="Decrease weight">−</button>
+                        <input type="number" step="0.5" value="${dispW}" placeholder="0" onchange="updateSet('${key}', ${i}, 'weight', this.value)" class="w-full min-w-[54px] min-h-[42px] bg-zinc-900 border border-line rounded-lg px-1.5 py-1.5 text-center text-white num font-semibold outline-none focus:border-red-600" aria-label="Weight in ${state.unit}" />
+                        <button type="button" onclick="stepSetWeight('${key}', ${i}, 1)" class="min-w-[34px] min-h-[42px] rounded-lg bg-zinc-800 hover:bg-zinc-700 border border-line text-xs font-black text-zinc-200 num" aria-label="Increase weight">+</button>
+                      </div>
                     </td>
                     <td class="py-1.5 pr-1.5">
                       <input type="number" min="0" value="${r.reps}" placeholder="0" onchange="updateSet('${key}', ${i}, 'reps', this.value)" class="w-full bg-zinc-900 border border-line rounded-lg px-2 py-1.5 text-white num font-semibold outline-none focus:border-red-600" />
@@ -1574,7 +1841,7 @@
           </div>
 
           <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
-            <button onclick="addSet('${key}')" class="px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 border border-line text-xs font-bold text-zinc-200 flex items-center gap-1"><i data-lucide="plus" class="w-3.5 h-3.5"></i>Add Set</button>
+            <button onclick="addSet('${key}')" class="gym-btn px-4 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-line text-xs font-bold text-zinc-100 flex items-center gap-1.5"><i data-lucide="plus" class="w-3.5 h-3.5"></i>Add Set</button>
             <div class="text-[11px] text-zinc-400 num">
               Tonnage: <span class="font-bold text-white">${fmtWeight(exTon)}</span>
               ${suggest8x5 ? ` • <span class="text-zinc-100">5@8 target ≈ ${suggest8x5}</span>` : ''}
@@ -2272,10 +2539,11 @@
       reader.onload = () => {
         try {
           const imported = JSON.parse(reader.result);
-          state = Object.assign(defaultState(), imported);
+          const beforeBackup = JSON.stringify(state);
+          state = deepMergeState(imported);
           saveState();
           renderCurrentTab();
-          toast('Backup restored!');
+          toastUndo('Backup restored!', () => { state = deepMergeState(JSON.parse(beforeBackup)); saveState(); renderCurrentTab(); }, 8000);
         } catch (err) { toast('Invalid JSON file'); }
       };
       reader.readAsText(file);
@@ -2579,7 +2847,7 @@
     }
 
     function updateAiBadges() {
-      const pending = (state.ai && state.ai.queue) ? state.ai.queue.length : 0;
+      const pending = ((state.ai && state.ai.queue) ? state.ai.queue.length : 0) + ((state.ai && state.ai.pendingActions) ? state.ai.pendingActions.length : 0);
       const nb = document.getElementById('aiNavBadge');
       const mb = document.getElementById('aiMobBadge');
       if (nb) {
@@ -2685,6 +2953,8 @@
         `LOGGED SETS THIS WEEK: ${loggedLines.length ? loggedLines.join(' | ') : 'No exact weights/reps entered yet'}`,
         `TODAY NUTRITION: ${Math.round(mealTotals.cal)}/${Math.round(targets.cal)} kcal | ${Math.round(mealTotals.pro)}/${Math.round(targets.pro)}g P | ${Math.round(mealTotals.carb)}/${Math.round(targets.carb)}g C | ${Math.round(mealTotals.fat)}/${Math.round(targets.fat)}g F | Fiber ${Math.round(mealTotals.fiber)}g | Water ${waterCups} cups (8oz)`,
         `LATEST WEIGHT: ${latestWText}`,
+        `ACWR: ${getACWRText()}`,
+        `RECOVERY FEED (last 7d): ${getHealthSnapshotText()}`,
         `PROFILE: ${state.profile.sex}, age ${state.profile.age}, goal=${state.profile.goal}, unit=${state.unit}`
       ].join('\n');
     }
@@ -2872,6 +3142,8 @@
       updateAiBadges();
       renderAiQueue();
       renderAiChat();
+      if (typeof renderHealthFeedUI === 'function') renderHealthFeedUI();
+      if (typeof renderAiActionCards === 'function') renderAiActionCards();
     }
 
     function saveAiSetupFromUI() {
@@ -3175,15 +3447,695 @@
     });
 
 
+
+    // =========================================================================
+    // PB II COACH v5: HEALTH CONNECT BRIDGE, QUARTERBACK ACTIONS, PLATE CALC
+    // =========================================================================
+
+    function todayISO() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function getACWRText() {
+      const el = document.getElementById('weeklyACWR');
+      return el && el.textContent && el.textContent.trim() ? el.textContent.trim() : 'not calculated';
+    }
+
+    function getHealthSnapshotText() {
+      const hm = state.healthMetrics || {};
+      const lines = [];
+      for (let i = 6; i >= 0; i--) {
+        const d = new Date();
+        d.setDate(d.getDate() - i);
+        const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        const m = hm[iso];
+        if (!m) continue;
+        const parts = [];
+        if (m.sleepMin != null) parts.push(`sleep ${(m.sleepMin / 60).toFixed(1)}h`);
+        if (m.rhr != null) parts.push(`RHR ${m.rhr}bpm`);
+        if (m.hrv != null) parts.push(`HRV ${m.hrv}ms`);
+        if (m.steps != null) parts.push(`steps ${Number(m.steps).toLocaleString()}`);
+        if (m.activeCal != null) parts.push(`active ${m.activeCal}kcal`);
+        if (parts.length) lines.push(`${iso}: ${parts.join(', ')}`);
+      }
+      return lines.length ? lines.join(' | ') : 'not logged yet';
+    }
+
+    // --- WEIGHT STEPPER & OPTIONAL EXERCISE SWAP ---
+    window.stepSetWeight = (key, idx, dir) => {
+      if (!state.workoutLogs[key]) state.workoutLogs[key] = [{ weightLb: '', reps: '', rpe: 7 }, { weightLb: '', reps: '', rpe: 8 }, { weightLb: '', reps: '', rpe: 8 }];
+      const curLb = Number(state.workoutLogs[key][idx].weightLb) || 0;
+      const stepDisp = state.unit === 'kg' ? 2.5 : 5;
+      const curDisp = curLb ? toDisplayWeightNum(curLb) : 0;
+      const nextDisp = Math.max(0, round1(curDisp + dir * stepDisp));
+      state.workoutLogs[key][idx].weightLb = fromDisplayWeightToLb(nextDisp);
+      saveState();
+      renderWorkout();
+      if (window.lucide) lucide.createIcons();
+    };
+
+    const OPTIONAL_SWAPS = [
+      'Conventional Deadlift', '2-Count Paused Deadlift', '2" Deficit Deadlift', 'Romanian Deadlift',
+      'Competition Squat', 'High-Bar Squat', 'Pause Squat', 'Front Squat', 'Leg Press',
+      'Competition Bench Press', 'Close-Grip Bench Press', 'Incline Bench Press', 'Overhead Press', 'Dumbbell Bench Press',
+      'Pendlay Row', 'Chest-Supported Row', 'Pull-Up / Lat Pulldown'
+    ];
+
+    window.openExerciseSwapModal = (key, currentName) => {
+      const overlay = document.getElementById('modalOverlay');
+      document.getElementById('modalTitle').textContent = 'Optional Exercise Swap';
+      document.getElementById('modalBody').innerHTML = `
+        <div class="space-y-3 text-xs">
+          <p class="text-zinc-300">Default stays untouched unless you choose a swap for <strong class="text-white">${escHtml(currentName)}</strong>.</p>
+          <input id="swapCustomInput" type="text" value="${escHtml(currentName)}" class="w-full gym-btn rounded-xl bg-zinc-900 border border-line px-3 text-white outline-none focus:border-red-500" placeholder="Type custom exercise name" />
+          <div class="flex flex-wrap gap-1.5 max-h-40 overflow-y-auto scrollbar-thin">
+            ${OPTIONAL_SWAPS.map(n => `<button type="button" onclick="document.getElementById('swapCustomInput').value='${escHtml(n).replace(/'/g, '')}'" class="px-2.5 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 border border-line text-[11px] font-semibold text-zinc-200">${escHtml(n)}</button>`).join('')}
+          </div>
+        </div>
+      `;
+      overlay.classList.remove('hidden');
+      const conf = document.getElementById('modalConfirm');
+      conf.textContent = 'Save Swap';
+      conf.onclick = () => {
+        const val = (document.getElementById('swapCustomInput')?.value || '').trim();
+        const prev = state.customNames[key];
+        if (val) state.customNames[key] = val;
+        else delete state.customNames[key];
+        saveState();
+        overlay.classList.add('hidden');
+        conf.textContent = 'Confirm';
+        renderWorkout();
+        if (window.lucide) lucide.createIcons();
+        toastUndo(`Updated exercise to ${val || 'default'}`, () => {
+          if (prev) state.customNames[key] = prev; else delete state.customNames[key];
+          saveState(); renderWorkout(); if (window.lucide) lucide.createIcons();
+        }, 8000);
+      };
+    };
+
+    // --- BARBELL PLATE CALCULATOR (INCL. 55-LB PLATES) ---
+    const PLATE_COLORS = {
+      55: '#DC2626', 45: '#2563EB', 35: '#EAB308', 25: '#16A34A', 15: '#F97316', 10: '#E4E4E7', 5: '#71717A', 2.5: '#52525B',
+      20: '#2563EB', 1.25: '#52525B'
+    };
+    const ALL_PLATES = {
+      lb: [55, 45, 35, 25, 15, 10, 5, 2.5],
+      kg: [25, 20, 15, 10, 5, 2.5, 1.25]
+    };
+    const BAR_OPTIONS = { lb: [45, 35, 55], kg: [20, 15] };
+
+    function computePlates(targetWeight, unit) {
+      const prefs = (state.platePrefs && state.platePrefs[unit]) || defaultState().platePrefs[unit];
+      const bar = Number(prefs.bar) || (unit === 'kg' ? 20 : 45);
+      const enabled = (prefs.enabled || ALL_PLATES[unit]).slice().sort((a, b) => b - a);
+      const target = Math.max(0, Number(targetWeight) || 0);
+      if (target <= bar) {
+        return { bar, target, achievable: bar, delta: round1(target - bar), perSide: [], unit };
+      }
+      let remSide = (target - bar) / 2;
+      const perSide = [];
+      enabled.forEach(p => {
+        if (p <= 0) return;
+        const cnt = Math.floor((remSide + 1e-6) / p);
+        if (cnt > 0) {
+          perSide.push({ size: p, count: cnt });
+          remSide -= cnt * p;
+        }
+      });
+      const sideLoad = perSide.reduce((s, x) => s + x.size * x.count, 0);
+      const achievable = round1(bar + sideLoad * 2);
+      const delta = round1(target - achievable);
+      return { bar, target, achievable, delta, perSide, unit };
+    }
+
+    function renderPlateSvg(res) {
+      const platesFlat = [];
+      res.perSide.forEach(x => { for (let i = 0; i < x.count; i++) platesFlat.push(x.size); });
+      const width = Math.max(260, 72 + platesFlat.length * 24);
+      let xPos = 54;
+      const rects = platesFlat.map(sz => {
+        const h = Math.max(30, Math.min(78, 28 + sz * (res.unit === 'kg' ? 2.0 : 0.9)));
+        const y = (96 - h) / 2;
+        const col = PLATE_COLORS[sz] || '#A1A1AA';
+        const textCol = (sz === 10 || sz === 35) ? '#09090B' : '#FFFFFF';
+        const r = `<rect x="${xPos}" y="${y}" width="18" height="${h}" rx="3" fill="${col}" stroke="#09090B" stroke-width="1.5"/>
+                   <text x="${xPos + 9}" y="${y + h / 2 + 3}" text-anchor="middle" font-size="8" font-weight="800" fill="${textCol}">${sz}</text>`;
+        xPos += 21;
+        return r;
+      }).join('');
+      return `
+        <svg viewBox="0 0 ${width} 96" class="w-full max-w-md mx-auto h-24" role="img" aria-label="Barbell sleeve showing ${platesFlat.join(', ') || 'empty bar'} per side">
+          <rect x="6" y="42" width="${width - 16}" height="12" rx="3" fill="#52525B"/>
+          <rect x="44" y="34" width="10" height="28" rx="2" fill="#71717A"/>
+          ${rects}
+          <rect x="${xPos + 1}" y="38" width="6" height="20" rx="1.5" fill="#A1A1AA"/>
+        </svg>
+      `;
+    }
+
+    function renderPlateCalculator(overrideTarget) {
+      const unit = state.unit === 'kg' ? 'kg' : 'lb';
+      if (!state.platePrefs) state.platePrefs = defaultState().platePrefs;
+      const prefs = state.platePrefs[unit];
+      const badge = document.getElementById('plateUnitBadge');
+      const uLbl = document.getElementById('plateTargetUnitLabel');
+      const tInp = document.getElementById('plateTargetInput');
+      const barSel = document.getElementById('plateBarSelect');
+      const inv = document.getElementById('plateInventoryToggles');
+      const out = document.getElementById('plateCalcOutput');
+      if (!tInp || !barSel || !inv || !out) return;
+
+      if (badge) badge.textContent = unit;
+      if (uLbl) uLbl.textContent = unit;
+      if (overrideTarget !== undefined) tInp.value = overrideTarget;
+      barSel.innerHTML = BAR_OPTIONS[unit].map(b => `<option value="${b}" ${Number(prefs.bar) === b ? 'selected' : ''}>${b} ${unit} bar</option>`).join('');
+      inv.innerHTML = ALL_PLATES[unit].map(p => {
+        const on = prefs.enabled.includes(p);
+        return `<button type="button" onclick="togglePlateSize(${p})" class="min-h-[40px] px-3 rounded-xl border text-xs font-bold num transition ${on ? 'bg-red-600/20 border-red-500 text-white' : 'bg-zinc-900 border-line text-zinc-400'}">${p}${unit}</button>`;
+      }).join('');
+
+      const res = computePlates(parseFloat(tInp.value) || 0, unit);
+      const breakdown = res.perSide.length
+        ? res.perSide.map(x => `<span class="px-2.5 py-1 rounded-lg bg-zinc-900 border border-line text-xs font-bold text-white num">${x.count}× ${x.size} ${unit}</span>`).join('')
+        : `<span class="text-xs text-zinc-300">Empty ${res.bar} ${unit} bar</span>`;
+      const deltaMsg = Math.abs(res.delta) > 0.01
+        ? `<div class="px-3 py-2 rounded-xl bg-amber-500/15 border border-amber-500/35 text-xs text-amber-200 font-semibold num">Nearest achievable: ${res.achievable} ${unit} (Δ ${res.delta > 0 ? '+' : ''}${res.delta} ${unit})</div>`
+        : `<div class="px-3 py-2 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-xs text-emerald-300 font-semibold num">Exact match: ${res.achievable} ${unit}</div>`;
+      out.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <div class="text-[10px] uppercase font-bold text-zinc-400">Load Per Side</div>
+            <div class="flex flex-wrap gap-1.5 mt-1">${breakdown}</div>
+          </div>
+          <div class="text-right">
+            <div class="text-[10px] uppercase font-bold text-zinc-400">Total</div>
+            <div class="text-2xl font-black text-white num">${res.achievable} ${unit}</div>
+          </div>
+        </div>
+        ${deltaMsg}
+        ${renderPlateSvg(res)}
+      `;
+    }
+
+    window.togglePlateSize = (size) => {
+      const unit = state.unit === 'kg' ? 'kg' : 'lb';
+      const arr = state.platePrefs[unit].enabled;
+      const idx = arr.indexOf(size);
+      if (idx >= 0) { if (arr.length > 1) arr.splice(idx, 1); }
+      else arr.push(size);
+      saveState();
+      renderPlateCalculator();
+    };
+
+    window.openExercisePlateModal = (key) => {
+      const unit = state.unit === 'kg' ? 'kg' : 'lb';
+      const rows = (state.workoutLogs && state.workoutLogs[key]) || [];
+      const firstValid = rows.find(r => Number(r.weightLb) > 0);
+      const startW = firstValid ? toDisplayWeightNum(firstValid.weightLb) : (unit === 'kg' ? 100 : 225);
+      const res = computePlates(startW, unit);
+      const overlay = document.getElementById('modalOverlay');
+      document.getElementById('modalTitle').textContent = `Plate Math — ${startW} ${unit}`;
+      document.getElementById('modalBody').innerHTML = `
+        <div class="space-y-3">
+          <div class="flex flex-wrap gap-1.5">${res.perSide.map(x => `<span class="px-2.5 py-1 rounded-lg bg-zinc-800 border border-line text-xs font-bold text-white num">${x.count}× ${x.size} ${unit} / side</span>`).join('') || `<span class="text-xs text-zinc-300">Empty ${res.bar} ${unit} bar</span>`}</div>
+          ${Math.abs(res.delta) > 0.01 ? `<p class="text-xs text-amber-300 font-semibold num">Nearest achievable: ${res.achievable} ${unit} (Δ ${res.delta})</p>` : ''}
+          ${renderPlateSvg(res)}
+          <p class="text-[11px] text-zinc-400">Tip: Customize 55 lb plates and bar weight in Tools → Barbell Plate Calculator.</p>
+        </div>
+      `;
+      overlay.classList.remove('hidden');
+      const conf = document.getElementById('modalConfirm');
+      conf.textContent = 'Open in Tools';
+      conf.onclick = () => {
+        overlay.classList.add('hidden');
+        conf.textContent = 'Confirm';
+        switchTab('tools');
+        renderPlateCalculator(startW);
+      };
+    };
+
+    // --- HEALTH CONNECT DAILY FEED BRIDGE (HONEST PWA + NATIVE WRAPPER CONTRACT) ---
+    /*
+     * Kotlin / Android Native Wrapper Contract (Capacitor / TWA / WebView):
+     * Inject window.AndroidHealthConnect (or Capacitor plugin HealthConnect) implementing:
+     *   - getAvailability(): Promise<'granted'|'needs_permission'|'not_installed'|'unavailable'|'denied'>
+     *   - requestPermissions(readTypes: string[]): Promise<boolean>
+     *   - readRecords({ type, startTime, endTime }): Promise<Array<Record>>
+     * Supported Health Connect readTypes:
+     *   StepsRecord, SleepSessionRecord, RestingHeartRateRecord,
+     *   HeartRateVariabilityRmssdRecord, WeightRecord, BodyFatRecord, ActiveCaloriesBurnedRecord
+     */
+    window.PB2HealthBridge = {
+      getNative() {
+        return window.AndroidHealthConnect || (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.HealthConnect) || null;
+      },
+      async checkStatus() {
+        const nat = this.getNative();
+        if (!nat) return 'standalone';
+        try {
+          const av = await nat.getAvailability();
+          return av || 'unavailable';
+        } catch (e) {
+          return 'error';
+        }
+      },
+      async syncDaily(force) {
+        const today = todayISO();
+        if (!state.healthSync) state.healthSync = defaultState().healthSync;
+        if (!force && state.healthSync.lastAutoSyncDate === today) {
+          return { skipped: true, status: state.healthSync.status };
+        }
+        const nat = this.getNative();
+        if (!nat) {
+          state.healthSync.status = 'standalone';
+          state.healthSync.lastSource = 'standalone';
+          saveState();
+          renderHealthFeedUI();
+          return { skipped: false, status: 'standalone' };
+        }
+        try {
+          const avail = await this.checkStatus();
+          if (avail === 'not_installed' || avail === 'unavailable' || avail === 'denied') {
+            state.healthSync.status = avail;
+            saveState();
+            renderHealthFeedUI();
+            return { skipped: false, status: avail };
+          }
+          if (avail === 'needs_permission') {
+            const ok = await nat.requestPermissions(['StepsRecord','SleepSessionRecord','RestingHeartRateRecord','HeartRateVariabilityRmssdRecord','WeightRecord','BodyFatRecord','ActiveCaloriesBurnedRecord']);
+            if (!ok) {
+              state.healthSync.status = 'denied';
+              saveState(); renderHealthFeedUI();
+              return { skipped: false, status: 'denied' };
+            }
+          }
+          const end = new Date();
+          const start = new Date(end.getTime() - 48 * 3600 * 1000);
+          const payload = { startTime: start.toISOString(), endTime: end.toISOString() };
+          const [stepsRecs, sleepRecs, rhrRecs, hrvRecs, calRecs] = await Promise.all([
+            nat.readRecords({ type: 'StepsRecord', ...payload }).catch(() => []),
+            nat.readRecords({ type: 'SleepSessionRecord', ...payload }).catch(() => []),
+            nat.readRecords({ type: 'RestingHeartRateRecord', ...payload }).catch(() => []),
+            nat.readRecords({ type: 'HeartRateVariabilityRmssdRecord', ...payload }).catch(() => []),
+            nat.readRecords({ type: 'ActiveCaloriesBurnedRecord', ...payload }).catch(() => [])
+          ]);
+          if (!state.healthMetrics) state.healthMetrics = {};
+          const entry = Object.assign({}, state.healthMetrics[today] || {}, { source: 'health_connect', syncedAt: new Date().toISOString() });
+          if (Array.isArray(stepsRecs) && stepsRecs.length) entry.steps = stepsRecs.reduce((a, r) => a + (Number(r.count) || 0), 0);
+          if (Array.isArray(sleepRecs) && sleepRecs.length) entry.sleepMin = Math.round(sleepRecs.reduce((a, r) => a + (Number(r.durationMinutes) || 0), 0));
+          if (Array.isArray(rhrRecs) && rhrRecs.length) entry.rhr = Math.round(Number(rhrRecs[rhrRecs.length - 1].beatsPerMinute) || 0);
+          if (Array.isArray(hrvRecs) && hrvRecs.length) entry.hrv = Math.round(Number(hrvRecs[hrvRecs.length - 1].heartRateVariabilityMillis) || 0);
+          if (Array.isArray(calRecs) && calRecs.length) entry.activeCal = Math.round(calRecs.reduce((a, r) => a + (Number(r.energyKcal) || 0), 0));
+          state.healthMetrics[today] = entry;
+          state.healthSync.lastAutoSyncDate = today;
+          state.healthSync.lastSyncAt = new Date().toISOString();
+          state.healthSync.lastSource = 'health_connect';
+          state.healthSync.status = 'granted';
+          saveState();
+          renderHealthFeedUI();
+          enqueueAiEvent('health', `Daily Health Connect sync complete: ${getHealthSnapshotText()}`);
+          return { skipped: false, status: 'granted', entry };
+        } catch (err) {
+          state.healthSync.status = 'error';
+          saveState();
+          renderHealthFeedUI();
+          return { skipped: false, status: 'error', error: err.message };
+        }
+      }
+    };
+
+    function parseHealthCsvOrJson(rawText, filename) {
+      const trimmed = rawText.trim();
+      const rows = [];
+      if (trimmed.startsWith('{') || trimmed.startsWith('[')) {
+        const parsed = JSON.parse(trimmed);
+        const arr = Array.isArray(parsed) ? parsed : (parsed.records || parsed.data || [parsed]);
+        arr.forEach(item => {
+          const date = String(item.date || item.day || '').slice(0, 10);
+          if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return;
+          rows.push({
+            date,
+            steps: item.steps != null ? Number(item.steps) : null,
+            sleepMin: item.sleepMin != null ? Number(item.sleepMin) : (item.sleepHours != null ? Math.round(Number(item.sleepHours) * 60) : null),
+            rhr: item.rhr != null ? Number(item.rhr) : null,
+            hrv: item.hrv != null ? Number(item.hrv) : null,
+            activeCal: item.activeCal != null ? Number(item.activeCal) : null,
+            source: filename || 'json_import'
+          });
+        });
+      } else {
+        const lines = trimmed.split(/\r?\n/).filter(Boolean);
+        if (lines.length < 2) throw new Error('CSV needs a header row and at least one data row.');
+        const headers = lines[0].split(',').map(h => h.trim().toLowerCase());
+        const findCol = (pats) => headers.findIndex(h => pats.some(p => h.includes(p)));
+        const cDate = findCol(['date', 'day', 'time']);
+        if (cDate < 0) throw new Error('Missing date column in CSV header.');
+        const cSteps = findCol(['step']);
+        const cSleepMin = findCol(['sleep_min', 'sleepmin', 'sleep minutes']);
+        const cSleepHr = findCol(['sleep_hr', 'sleep hour', 'sleep']);
+        const cRhr = findCol(['rhr', 'resting']);
+        const cHrv = findCol(['hrv', 'rmssd']);
+        const cCal = findCol(['active', 'kcal', 'calorie']);
+        lines.slice(1).forEach(line => {
+          const cols = line.split(',').map(c => c.trim());
+          const date = (cols[cDate] || '').slice(0, 10);
+          if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return;
+          const sleepMin = cSleepMin >= 0 && cols[cSleepMin] ? Number(cols[cSleepMin])
+            : (cSleepHr >= 0 && cols[cSleepHr] ? Math.round(Number(cols[cSleepHr]) * (Number(cols[cSleepHr]) > 24 ? 1 : 60)) : null);
+          rows.push({
+            date,
+            steps: cSteps >= 0 && cols[cSteps] ? Number(cols[cSteps]) : null,
+            sleepMin,
+            rhr: cRhr >= 0 && cols[cRhr] ? Number(cols[cRhr]) : null,
+            hrv: cHrv >= 0 && cols[cHrv] ? Number(cols[cHrv]) : null,
+            activeCal: cCal >= 0 && cols[cCal] ? Number(cols[cCal]) : null,
+            source: filename || 'csv_import'
+          });
+        });
+      }
+      if (!rows.length) throw new Error('No valid dated rows found (expected YYYY-MM-DD).');
+      return rows;
+    }
+
+    window.handleHealthFileImport = (inputEl) => {
+      const file = inputEl.files && inputEl.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const rows = parseHealthCsvOrJson(String(reader.result || ''), file.name);
+          const dates = rows.map(r => r.date).sort();
+          const overlay = document.getElementById('modalOverlay');
+          document.getElementById('modalTitle').textContent = 'Preview Health Import';
+          document.getElementById('modalBody').innerHTML = `
+            <div class="space-y-2 text-xs text-zinc-200">
+              <p>Found <strong class="text-white num">${rows.length}</strong> record(s) from <strong class="text-white num">${dates[0]}</strong> to <strong class="text-white num">${dates[dates.length - 1]}</strong>.</p>
+              <p class="text-zinc-400">Duplicates on the same date will be merged cleanly without deleting other days.</p>
+            </div>
+          `;
+          overlay.classList.remove('hidden');
+          const conf = document.getElementById('modalConfirm');
+          conf.textContent = 'Merge Data';
+          conf.onclick = () => {
+            const backup = JSON.stringify({ hm: state.healthMetrics, hs: state.healthSync });
+            if (!state.healthMetrics) state.healthMetrics = {};
+            rows.forEach(r => {
+              state.healthMetrics[r.date] = Object.assign({}, state.healthMetrics[r.date] || {}, r, { syncedAt: new Date().toISOString() });
+            });
+            state.healthSync.lastAutoSyncDate = todayISO();
+            state.healthSync.lastSyncAt = new Date().toISOString();
+            state.healthSync.lastSource = 'file_import';
+            saveState();
+            overlay.classList.add('hidden');
+            conf.textContent = 'Confirm';
+            renderHealthFeedUI();
+            enqueueAiEvent('health', `Imported ${rows.length} health record(s) (${dates[0]} to ${dates[dates.length - 1]})`);
+            toastUndo(`Merged ${rows.length} health records`, () => {
+              const b = JSON.parse(backup);
+              state.healthMetrics = b.hm || {};
+              state.healthSync = b.hs || defaultState().healthSync;
+              saveState();
+              renderHealthFeedUI();
+            }, 8000);
+          };
+        } catch (err) {
+          toast(`Import error: ${err.message}`, 4000);
+        }
+      };
+      reader.readAsText(file);
+      inputEl.value = '';
+    };
+
+    window.saveManualHealthCheckin = () => {
+      const today = todayISO();
+      const sleepH = parseFloat(document.getElementById('hcSleepInput')?.value);
+      const rhr = parseFloat(document.getElementById('hcRhrInput')?.value);
+      const hrv = parseFloat(document.getElementById('hcHrvInput')?.value);
+      const steps = parseFloat(document.getElementById('hcStepsInput')?.value);
+      if (isNaN(sleepH) && isNaN(rhr) && isNaN(hrv) && isNaN(steps)) {
+        toast('Enter at least one metric to save.'); return;
+      }
+      if (!state.healthMetrics) state.healthMetrics = {};
+      state.healthMetrics[today] = Object.assign({}, state.healthMetrics[today] || {}, {
+        sleepMin: !isNaN(sleepH) ? Math.round(sleepH * 60) : (state.healthMetrics[today]?.sleepMin ?? null),
+        rhr: !isNaN(rhr) ? Math.round(rhr) : (state.healthMetrics[today]?.rhr ?? null),
+        hrv: !isNaN(hrv) ? Math.round(hrv) : (state.healthMetrics[today]?.hrv ?? null),
+        steps: !isNaN(steps) ? Math.round(steps) : (state.healthMetrics[today]?.steps ?? null),
+        source: 'manual',
+        syncedAt: new Date().toISOString()
+      });
+      state.healthSync.lastAutoSyncDate = today;
+      state.healthSync.lastSyncAt = new Date().toISOString();
+      state.healthSync.lastSource = 'manual';
+      saveState();
+      renderHealthFeedUI();
+      enqueueAiEvent('health', `Daily check-in (${today}): ${getHealthSnapshotText()}`);
+      toast('Daily health check-in saved!');
+    };
+
+    function renderHealthFeedUI() {
+      const today = todayISO();
+      const m = (state.healthMetrics && state.healthMetrics[today]) || null;
+      const isNative = !!window.PB2HealthBridge.getNative();
+      const badgeText = isNative ? `Health Connect (${state.healthSync.status})` : 'Standalone PWA — Daily Import / Manual Check-In';
+
+      const dashBadge = document.getElementById('dashHealthSourceBadge');
+      const aiBadge = document.getElementById('aiHealthBadge');
+      if (dashBadge) dashBadge.textContent = badgeText;
+      if (aiBadge) aiBadge.textContent = isNative ? 'Native' : 'Standalone';
+
+      const metricsRow = `
+        <div class="grid grid-cols-4 gap-1.5 text-center">
+          <div class="rounded-xl bg-card border border-line p-2"><div class="text-[9px] text-zinc-400 uppercase font-bold">Sleep</div><div class="text-xs font-extrabold text-white num">${m && m.sleepMin != null ? (m.sleepMin / 60).toFixed(1) + 'h' : '—'}</div></div>
+          <div class="rounded-xl bg-card border border-line p-2"><div class="text-[9px] text-zinc-400 uppercase font-bold">RHR</div><div class="text-xs font-extrabold text-white num">${m && m.rhr != null ? m.rhr : '—'}</div></div>
+          <div class="rounded-xl bg-card border border-line p-2"><div class="text-[9px] text-zinc-400 uppercase font-bold">HRV</div><div class="text-xs font-extrabold text-white num">${m && m.hrv != null ? m.hrv : '—'}</div></div>
+          <div class="rounded-xl bg-card border border-line p-2"><div class="text-[9px] text-zinc-400 uppercase font-bold">Steps</div><div class="text-xs font-extrabold text-white num">${m && m.steps != null ? Number(m.steps).toLocaleString() : '—'}</div></div>
+        </div>`;
+
+      const body = document.getElementById('dashHealthBody');
+      if (body) {
+        body.innerHTML = `
+          ${metricsRow}
+          <div class="grid grid-cols-4 gap-1.5">
+            <input id="hcSleepInput" type="number" step="0.1" placeholder="Sleep h" value="${m && m.sleepMin != null ? (m.sleepMin / 60).toFixed(1) : ''}" class="min-h-[42px] bg-zinc-900 border border-line rounded-xl px-2 text-xs text-white num" aria-label="Sleep hours" />
+            <input id="hcRhrInput" type="number" placeholder="RHR" value="${m && m.rhr != null ? m.rhr : ''}" class="min-h-[42px] bg-zinc-900 border border-line rounded-xl px-2 text-xs text-white num" aria-label="Resting heart rate" />
+            <input id="hcHrvInput" type="number" placeholder="HRV" value="${m && m.hrv != null ? m.hrv : ''}" class="min-h-[42px] bg-zinc-900 border border-line rounded-xl px-2 text-xs text-white num" aria-label="HRV milliseconds" />
+            <input id="hcStepsInput" type="number" placeholder="Steps" value="${m && m.steps != null ? m.steps : ''}" class="min-h-[42px] bg-zinc-900 border border-line rounded-xl px-2 text-xs text-white num" aria-label="Daily steps" />
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="saveManualHealthCheckin()" class="gym-btn flex-1 px-3 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-line text-xs font-bold text-white">Save Check-In</button>
+            <label class="gym-btn px-3 rounded-xl bg-card hover:bg-zinc-800 border border-line text-xs font-bold text-zinc-200 flex items-center gap-1.5 cursor-pointer">
+              <i data-lucide="upload" class="w-3.5 h-3.5"></i>Import CSV/JSON
+              <input type="file" accept=".csv,.json,text/csv,application/json" onchange="handleHealthFileImport(this)" class="hidden" />
+            </label>
+          </div>
+        `;
+      }
+
+      const aiSum = document.getElementById('aiHealthSummary');
+      if (aiSum) {
+        aiSum.innerHTML = m
+          ? `Today (${today}): <span class="num text-white font-semibold">Sleep ${m.sleepMin != null ? (m.sleepMin / 60).toFixed(1) + 'h' : '—'} • RHR ${m.rhr ?? '—'} • HRV ${m.hrv ?? '—'} • Steps ${m.steps != null ? Number(m.steps).toLocaleString() : '—'}</span>`
+          : 'No health metrics logged today — add via Coach tab Check-In or CSV/JSON import (zero fake data).';
+      }
+      const gpDate = document.getElementById('aiGameplanDate');
+      if (gpDate) gpDate.textContent = state.ai.lastGameplanDate === today ? 'Updated today' : 'Not run today';
+    }
+
+    // --- AI COACH QUARTERBACK: STRUCTURED ACTION CARDS (NO SILENT MUTATION) ---
+    function renderDashboardQuarterback() {
+      const textEl = document.getElementById('dashQbText');
+      const badgeEl = document.getElementById('dashQbBadge');
+      if (!textEl || !badgeEl) return;
+      const pendingActs = (state.ai && state.ai.pendingActions) ? state.ai.pendingActions.length : 0;
+      const lastCoach = (state.ai.messages || []).slice().reverse().find(m => m.role === 'coach');
+      badgeEl.textContent = pendingActs ? `${pendingActs} Action${pendingActs === 1 ? '' : 's'}` : (state.ai.lastGameplanDate === todayISO() ? 'Gameplan Ready' : 'Ready');
+      textEl.textContent = lastCoach
+        ? lastCoach.text.replace(/\*\*/g, '').slice(0, 180) + (lastCoach.text.length > 180 ? '…' : '')
+        : "Open AI Coach or tap Gameplan for today's briefing across training, nutrition, and recovery.";
+    }
+
+    function renderAiActionCards() {
+      const box = document.getElementById('aiActionCardsContainer');
+      if (!box) return;
+      const acts = (state.ai && state.ai.pendingActions) || [];
+      box.classList.toggle('hidden', acts.length === 0);
+      box.innerHTML = acts.map((a, idx) => `
+        <div class="rounded-2xl bg-card border border-red-500/45 p-3.5 space-y-2">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <div class="text-[10px] font-extrabold uppercase tracking-wider text-red-400">Coach Action Proposal</div>
+              <div class="text-xs font-extrabold text-white">${escHtml(a.title)}</div>
+            </div>
+            <button type="button" onclick="dismissAiAction(${idx})" class="text-xs text-zinc-400 hover:text-white px-2 py-1">Dismiss</button>
+          </div>
+          <p class="text-[11px] text-zinc-300">${escHtml(a.reason || '')}</p>
+          <div class="px-3 py-2 rounded-xl bg-zinc-900 border border-line text-[11px] font-semibold num text-zinc-200">
+            <span class="text-zinc-400">${escHtml(a.before || 'Current')}</span> → <span class="text-white font-extrabold">${escHtml(a.after || 'Proposed')}</span>
+          </div>
+          <button type="button" onclick="applyAiAction(${idx})" class="gym-btn-lg w-full rounded-xl bg-red-600 hover:bg-red-500 text-xs font-extrabold text-white transition">Apply Change (Undo available)</button>
+        </div>
+      `).join('');
+    }
+
+    window.dismissAiAction = (idx) => {
+      if (!state.ai.pendingActions) return;
+      state.ai.pendingActions.splice(idx, 1);
+      saveState(); renderAiActionCards(); updateAiBadges(); renderDashboardQuarterback();
+      toast('Action dismissed');
+    };
+
+    window.applyAiAction = (idx) => {
+      const a = state.ai.pendingActions && state.ai.pendingActions[idx];
+      if (!a) return;
+      const backup = JSON.stringify({ profile: state.profile, sessionMeta: state.sessionMeta, restTimer: state.restTimer });
+      const p = a.payload || {};
+      if (a.type === 'set_rest_timer' && Number(p.seconds) > 0) {
+        startRestTimer(Number(p.seconds));
+      } else if (a.type === 'set_protein_gkg' && Number(p.value) >= 1.4 && Number(p.value) <= 2.4) {
+        state.profile.proteinGkg = round1(Number(p.value));
+      } else if (a.type === 'set_session_note' && p.text) {
+        const key = `w${state.currentWeek}-d${state.currentDay}`;
+        if (!state.sessionMeta[key]) state.sessionMeta[key] = { minutes: '', rpe: '', notes: '' };
+        state.sessionMeta[key].notes = String(p.text);
+      } else if (a.type === 'set_goal' && ['lose','maintain','gain'].includes(p.goal)) {
+        state.profile.goal = p.goal;
+      }
+      state.ai.pendingActions.splice(idx, 1);
+      saveState(); renderCurrentTab();
+      toastUndo(`Applied: ${a.title}`, () => {
+        const b = JSON.parse(backup);
+        state.profile = b.profile; state.sessionMeta = b.sessionMeta; state.restTimer = b.restTimer;
+        saveState(); renderCurrentTab();
+      }, 8000);
+    };
+
+    async function generateMorningGameplan() {
+      const prompt = 'Give a concise Morning Gameplan (under 140 words) covering my next PB II workout, protein/calorie focus, and recovery status using ONLY the data in the snapshot (flag anything missing as not logged). End with a single JSON block ```json {"actions":[{"type":"set_rest_timer","title":"...","reason":"...","before":"...","after":"...","payload":{"seconds":180}}]} ``` containing 0-2 safe optional suggestions (allowed types: set_rest_timer, set_protein_gkg, set_session_note, set_goal).';
+      state.ai.lastGameplanDate = todayISO();
+      saveState();
+      await syncAiQueue(prompt);
+      // Safely parse optional Action Card JSON from last coach message (no eval!)
+      const last = (state.ai.messages || []).slice().reverse().find(m => m.role === 'coach');
+      if (last && last.text) {
+        const m = last.text.match(/```json\s*([\s\S]*?)```/);
+        if (m) {
+          try {
+            const parsed = JSON.parse(m[1]);
+            const allowed = new Set(['set_rest_timer', 'set_protein_gkg', 'set_session_note', 'set_goal']);
+            const valid = (parsed.actions || []).filter(a => a && allowed.has(a.type) && a.title).slice(0, 3);
+            if (valid.length) {
+              state.ai.pendingActions = valid;
+              saveState();
+              renderAiActionCards();
+              updateAiBadges();
+              renderDashboardQuarterback();
+            }
+          } catch (e) {}
+        }
+      }
+    }
+
+    // Wire v5 UI listeners
+    document.getElementById('dashOpenAiBtn')?.addEventListener('click', () => switchTab('aicoach'));
+    document.getElementById('dashGameplanBtn')?.addEventListener('click', () => { switchTab('aicoach'); generateMorningGameplan(); });
+    document.getElementById('aiGenerateGameplanBtn')?.addEventListener('click', generateMorningGameplan);
+    document.getElementById('aiHealthSyncNowBtn')?.addEventListener('click', async () => {
+      const res = await window.PB2HealthBridge.syncDaily(true);
+      toast(res.status === 'granted' ? 'Health Connect synced!' : (res.status === 'standalone' ? 'Standalone PWA — use daily check-in or import CSV/JSON.' : `Health status: ${res.status}`));
+    });
+    document.getElementById('plateTargetInput')?.addEventListener('input', () => renderPlateCalculator());
+    document.getElementById('plateStepDown')?.addEventListener('click', () => {
+      const inp = document.getElementById('plateTargetInput');
+      inp.value = Math.max(0, round1((parseFloat(inp.value) || 0) - (state.unit === 'kg' ? 2.5 : 5)));
+      renderPlateCalculator();
+    });
+    document.getElementById('plateStepUp')?.addEventListener('click', () => {
+      const inp = document.getElementById('plateTargetInput');
+      inp.value = round1((parseFloat(inp.value) || 0) + (state.unit === 'kg' ? 2.5 : 5));
+      renderPlateCalculator();
+    });
+    document.getElementById('plateBarSelect')?.addEventListener('change', (e) => {
+      const unit = state.unit === 'kg' ? 'kg' : 'lb';
+      state.platePrefs[unit].bar = Number(e.target.value);
+      saveState(); renderPlateCalculator();
+    });
+    document.getElementById('timerMinus30')?.addEventListener('click', () => adjustRestTimer(-30));
+    document.getElementById('timerPlus30')?.addEventListener('click', () => adjustRestTimer(30));
+    document.getElementById('timerCollapseBtn')?.addEventListener('click', () => {
+      state.restTimer.collapsed = !state.restTimer.collapsed;
+      saveState(); updateTimerUI();
+    });
+    document.getElementById('timerSoundToggle')?.addEventListener('click', () => {
+      state.restTimer.sound = state.restTimer.sound === false;
+      saveState(); updateTimerUI(); toast(state.restTimer.sound ? 'Timer sound ON' : 'Timer sound OFF');
+    });
+    document.getElementById('timerVibeToggle')?.addEventListener('click', () => {
+      state.restTimer.vibrate = state.restTimer.vibrate === false;
+      saveState(); updateTimerUI(); toast(state.restTimer.vibrate ? 'Timer vibrate ON' : 'Timer vibrate OFF');
+    });
+
+    // Auto-collapse rest timer when soft keyboard opens on Galaxy S25 FE
+    if (window.visualViewport) {
+      let baseH = window.visualViewport.height;
+      window.visualViewport.addEventListener('resize', () => {
+        const kbOpen = window.visualViewport.height < baseH * 0.78;
+        if (kbOpen && !document.getElementById('restTimerBar').classList.contains('hidden')) {
+          document.getElementById('restTimerBar').classList.add('timer-collapsed');
+        } else if (!kbOpen && state.restTimer && !state.restTimer.collapsed) {
+          document.getElementById('restTimerBar').classList.remove('timer-collapsed');
+        }
+      });
+    }
+
+    // Modal Escape key close
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        document.getElementById('modalOverlay')?.classList.add('hidden');
+      }
+    });
+
+    // Once-per-day Health Connect foreground check (never hammers on tab switches)
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') {
+        window.PB2HealthBridge.syncDaily(false);
+        if (syncTimerStateFromStorage() && !timerInt) startRestTimer();
+      }
+    });
+
+
     // Boot
     initWeekSelect();
-    updateTimerUI();
+    if (syncTimerStateFromStorage()) startRestTimer();
+    else updateTimerUI();
     switchTab(state.activeTab || 'dashboard');
+    renderPlateCalculator();
+    window.PB2HealthBridge.syncDaily(false);
 
-    // Register Offline PWA Service Worker
+    // Register Offline PWA Service Worker (v5) with non-intrusive update toast
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
+        navigator.serviceWorker.register('./sw.js').then(reg => {
+          const promptReload = (worker) => {
+            const banner = document.getElementById('swUpdateBanner');
+            if (!banner) return;
+            banner.classList.remove('hidden');
+            document.getElementById('swReloadBtn').onclick = () => {
+              if (worker) worker.postMessage({ type: 'SKIP_WAITING' });
+              window.location.reload();
+            };
+            document.getElementById('swDismissBtn').onclick = () => banner.classList.add('hidden');
+          };
+          if (reg.waiting) promptReload(reg.waiting);
+          reg.addEventListener('updatefound', () => {
+            const nw = reg.installing;
+            if (!nw) return;
+            nw.addEventListener('statechange', () => {
+              if (nw.state === 'installed' && navigator.serviceWorker.controller) promptReload(nw);
+            });
+          });
+        }).catch(() => {});
       });
     }
   </script>

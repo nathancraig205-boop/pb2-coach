@@ -1,4 +1,4 @@
-const CACHE_NAME = 'pb2-coach-v4';
+const CACHE_NAME = 'pb2-coach-v5';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -16,10 +16,14 @@ self.addEventListener('install', (event) => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE_NAME);
     await cache.addAll(CORE_ASSETS);
-    // Best-effort cache for CDN scripts so app works offline in the gym
     await Promise.allSettled(CDN_ASSETS.map(url => cache.add(new Request(url, { mode: 'cors' }))));
-    self.skipWaiting();
   })());
+});
+
+self.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'SKIP_WAITING') {
+    self.skipWaiting();
+  }
 });
 
 self.addEventListener('activate', (event) => {
@@ -33,14 +37,13 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   const url = event.request.url;
-  // Don't cache live Open Food Facts search queries
+  // Bypass cache for live API calls
   if (url.includes('openfoodfacts.org') || url.includes('generativelanguage.googleapis.com')) return;
 
   event.respondWith((async () => {
     const cache = await caches.open(CACHE_NAME);
     const cached = await cache.match(event.request);
     if (cached) {
-      // Refresh in background when online
       fetch(event.request).then(res => {
         if (res && res.ok) cache.put(event.request, res.clone());
       }).catch(() => {});
