@@ -1,4 +1,4 @@
-const CACHE_NAME = 'pb2-coach-v3';
+const CACHE_NAME = 'pb2-coach-v4';
 const CORE_ASSETS = [
   './',
   './index.html',

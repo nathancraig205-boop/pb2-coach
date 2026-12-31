@@ -516,7 +516,7 @@
               </select>
             </div>
             <div class="flex items-center justify-between gap-2">
-              <span id="foodSearchStatus" class="text-[10px] text-zinc-400">53 built-in foods • instant offline search</span>
+              <span id="foodSearchStatus" class="text-[10px] text-zinc-400">53 local + automatic web search</span>
               <button id="foodSearchOnlineBtn" type="button" class="text-[10px] font-bold text-red-400 hover:text-red-300 flex items-center gap-1"><i data-lucide="globe" class="w-3 h-3"></i>Search Online</button>
             </div>
             <div id="quickFoodGrid" class="grid grid-cols-1 gap-1.5 max-h-64 overflow-y-auto scrollbar-thin pr-1"></div>
@@ -2327,14 +2327,14 @@
           : `${FOOD_DB.length} built-in foods • type to search`;
       }
       if (list.length === 0) {
-        grid.innerHTML = `<div class="text-xs text-zinc-500 text-center py-4">No local matches. Try "Search Online" above or use the manual form.</div>`;
+        grid.innerHTML = `<div class="text-xs text-zinc-500 text-center py-4">No local matches yet — checking web automatically, or tap + Add in Daily Meal Log.</div>`;
         return;
       }
       window._currentFoodList = list;
       grid.innerHTML = list.map((f, idx) => `
         <button onclick="addSearchedFood(${idx})" class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-zinc-900/80 hover:bg-zinc-800 border border-line text-left transition">
           <div class="min-w-0">
-            <div class="text-xs font-semibold text-white truncate">${escapeHtml(f.name)}</div>
+            <div class="flex items-center gap-1.5 min-w-0"><span class="text-xs font-semibold text-white truncate">${escapeHtml(f.name)}</span>${f.cat === 'Online' ? '<span class="px-1 py-0.5 rounded bg-zinc-800 border border-line text-[8px] font-bold text-zinc-400 shrink-0">WEB</span>' : ''}</div>
             <div class="text-[10px] text-zinc-400 num">${Math.round(f.cal * mult)} kcal • ${round1(f.pro * mult)}g P • ${round1(f.carb * mult)}g C • ${round1(f.fat * mult)}g F${f.fiber ? ' • ' + round1(f.fiber * mult) + 'g fib' : ''}</div>
           </div>
           <i data-lucide="plus" class="w-3.5 h-3.5 text-red-400 shrink-0"></i>
@@ -2350,32 +2350,64 @@
       const slot = document.getElementById('foodSearchSlot')?.value || 'Snack';
       const d = state.nutritionDate || TODAY;
       if (!state.meals[d]) state.meals[d] = [];
-      enqueueAiEvent('meal', `Logged food: ${name} (${slot} — ${cal} kcal, ${pro}g P)`);
+      const fName = mult === 1 ? f.name : `${f.name} (${mult}×)`;
+      const fCal = Math.round((Number(f.cal) || 0) * mult);
+      const fPro = round1((Number(f.pro) || 0) * mult);
+      const fCarb = round1((Number(f.carb) || 0) * mult);
+      const fFat = round1((Number(f.fat) || 0) * mult);
+      const fFiber = round1((Number(f.fiber) || 0) * mult);
+      const fSat = round1((Number(f.sat) || 0) * mult);
       state.meals[d].push({
         id: 'm_' + Date.now() + Math.random().toString(36).slice(2, 6),
-        name: mult === 1 ? f.name : `${f.name} (${mult}×)`,
+        name: fName,
         slot,
-        cal: Math.round(f.cal * mult),
-        pro: round1(f.pro * mult),
-        carb: round1(f.carb * mult),
-        fat: round1(f.fat * mult),
-        fiber: round1((f.fiber || 0) * mult),
-        sat: round1((f.sat || 0) * mult)
+        cal: fCal,
+        pro: fPro,
+        carb: fCarb,
+        fat: fFat,
+        fiber: fFiber,
+        sat: fSat
       });
-      saveState(); renderNutrition(); toast(`Added ${f.name} to ${slot}`);
+      enqueueAiEvent('meal', `Logged food: ${fName} (${slot} — ${fCal} kcal, ${fPro}g P)`);
+      saveState();
+      renderNutrition();
+      toast(`Added ${fName} to ${slot}`);
       if (window.lucide) lucide.createIcons();
     };
 
-    async function searchFoodsOnline() {
+    let foodSearchDebounce = null;
+    let foodSearchAbort = null;
+
+    async function searchFoodsOnline(isAuto) {
       const q = (document.getElementById('foodSearchInput')?.value || '').trim();
       const status = document.getElementById('foodSearchStatus');
-      if (q.length < 2) { toast('Type at least 2 letters to search online'); return; }
-      status.textContent = 'Searching online database...';
+      if (q.length < 2) {
+        if (!isAuto) toast('Type at least 2 letters to search');
+        return;
+      }
+      if (!navigator.onLine) {
+        if (status) status.textContent = 'Offline — showing local matches only';
+        return;
+      }
+      if (foodSearchAbort) { try { foodSearchAbort.abort(); } catch (e) {} }
+      const ctrl = new AbortController();
+      foodSearchAbort = ctrl;
+      const timer = setTimeout(() => ctrl.abort(), 6000);
+      if (status) {
+        const localCount = getFilteredFoods().length;
+        status.textContent = localCount
+          ? `${localCount} local • checking web…`
+          : 'Checking web database…';
+      }
       try {
         const url = `https://world.openfoodfacts.org/cgi/search.pl?search_terms=${encodeURIComponent(q)}&search_simple=1&action=process&json=1&page_size=12&fields=product_name,brands,serving_size,nutriments`;
-        const res = await fetch(url);
+        const res = await fetch(url, { signal: ctrl.signal });
+        clearTimeout(timer);
         if (!res.ok) throw new Error('HTTP ' + res.status);
         const data = await res.json();
+        // Only apply if user hasn't changed the query
+        const curQ = (document.getElementById('foodSearchInput')?.value || '').trim();
+        if (curQ !== q) return;
         const products = (data.products || []).filter(p => p.product_name && p.nutriments).slice(0, 10);
         onlineFoodResults = products.map(p => {
           const n = p.nutriments || {};
@@ -2398,17 +2430,14 @@
             cat: 'Online'
           };
         }).filter(x => x.cal > 0 || x.pro > 0);
-        if (onlineFoodResults.length === 0) {
-          toast('No online matches found; showing local foods');
-        } else {
-          toast(`Found ${onlineFoodResults.length} online foods`);
-        }
+        renderFoodSearchResults();
       } catch (err) {
-        onlineFoodResults = [];
-        status.textContent = 'Online lookup unavailable; using local database';
-        toast('Using built-in food database');
+        clearTimeout(timer);
+        if (err && err.name === 'AbortError') return;
+        // Never a hard stop — quietly keep local results visible
+        const localCount = getFilteredFoods().length;
+        if (status) status.textContent = localCount ? `${localCount} local • web unavailable` : 'Web unavailable — use manual entry';
       }
-      renderFoodSearchResults();
     }
 
     // =========================================================================
@@ -2506,9 +2535,17 @@
     }
 
 
-    document.getElementById('foodSearchInput').addEventListener('input', () => { onlineFoodResults = []; renderFoodSearchResults(); });
+    document.getElementById('foodSearchInput').addEventListener('input', (e) => {
+      onlineFoodResults = [];
+      renderFoodSearchResults();
+      clearTimeout(foodSearchDebounce);
+      const q = (e.target.value || '').trim();
+      if (q.length >= 2) {
+        foodSearchDebounce = setTimeout(() => searchFoodsOnline(true), 450);
+      }
+    });
     document.getElementById('foodSearchMult').addEventListener('change', renderFoodSearchResults);
-    document.getElementById('foodSearchOnlineBtn').addEventListener('click', searchFoodsOnline);
+    document.getElementById('foodSearchOnlineBtn').addEventListener('click', () => searchFoodsOnline(false));
     ['calStartDate', 'calStartTime', 'calDuration', 'calSplitPreset'].forEach(id => {
       document.getElementById(id).addEventListener('change', updateGcalTodayLink);
     });
