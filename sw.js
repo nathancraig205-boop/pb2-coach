@@ -1,4 +1,4 @@
-const CACHE_NAME = 'pb2-coach-v5';
+const CACHE_NAME = 'pb2-coach-v6';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -17,13 +17,8 @@ self.addEventListener('install', (event) => {
     const cache = await caches.open(CACHE_NAME);
     await cache.addAll(CORE_ASSETS);
     await Promise.allSettled(CDN_ASSETS.map(url => cache.add(new Request(url, { mode: 'cors' }))));
-  })());
-});
-
-self.addEventListener('message', (event) => {
-  if (event.data && event.data.type === 'SKIP_WAITING') {
     self.skipWaiting();
-  }
+  })());
 });
 
 self.addEventListener('activate', (event) => {
@@ -37,8 +32,10 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   const url = event.request.url;
-  // Bypass cache for live API calls
-  if (url.includes('openfoodfacts.org') || url.includes('generativelanguage.googleapis.com')) return;
+  // Live API bypasses: never cache Open Food Facts or Gemini API calls
+  if (url.includes('openfoodfacts.org') || url.includes('generativelanguage.googleapis.com')) {
+    return;
+  }
 
   event.respondWith((async () => {
     const cache = await caches.open(CACHE_NAME);

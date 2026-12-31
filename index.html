@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
-  <title>PB II Coach — Trainer &amp; Dietitian</title>
-  <meta name="theme-color" content="#09090B" />
+  <title>PB II Coach v6 — Trainer &amp; Dietitian</title>
+  <meta name="theme-color" content="#08090A" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
@@ -23,94 +23,286 @@
       darkMode: 'class',
       theme: {
         extend: {
-          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          fontFamily: { sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'] },
           colors: {
-            bg: '#09090B',
-            panel: '#111114',
-            card: '#18181B',
-            line: '#27272A',
-            accent: '#DC2626',
-            accentSoft: '#450A0A',
+            bg: '#08090A',
+            recessed: '#0F1011',
+            panel: '#16181C',
+            card: '#16181C',
+            elevated: '#22252B',
+            line: 'rgba(255,255,255,0.08)',
+            lineSubtle: 'rgba(255,255,255,0.06)',
+            accent: '#5FB3A8',
+            accentHover: '#71C2B7',
+            accentSoft: 'rgba(95,179,168,0.12)',
+            caution: '#D4A359',
+            alert: '#D66E6E',
+            // Remap legacy zinc/red utilities used in template literals to cool-neutral OLED
+            zinc: {
+              50: '#F4F6F8',
+              100: '#EBEEF2',
+              200: '#D4D8DF',
+              300: '#B5BCC6',
+              400: '#949BA4',
+              500: '#7C8490',
+              600: '#585F6B',
+              700: '#353A44',
+              800: '#22252B',
+              900: '#16181C',
+              950: '#0F1011'
+            },
+            red: {
+              300: '#8ED0C7',
+              400: '#73C0B6',
+              500: '#5FB3A8',
+              600: '#5FB3A8',
+              700: '#4E9A90',
+              800: '#366E67',
+              900: '#214541',
+              950: '#142927'
+            }
           }
         }
       }
     };
-  </script>
+</script>
   <style>
+    :root {
+      --l0-canvas: #08090A;
+      --l1-recessed: #0F1011;
+      --l2-surface: #16181C;
+      --l3-elevated: #22252B;
+      --hairline: rgba(255, 255, 255, 0.08);
+      --hairline-subtle: rgba(255, 255, 255, 0.06);
+      --text-primary: #F0F2F5;
+      --text-secondary: #949BA4;
+      --accent: #5FB3A8;
+      --accent-soft: rgba(95, 179, 168, 0.12);
+      --amber: #D4A359;
+      --coral: #D66E6E;
+      --gutter: 16px;
+      --section-gap: 24px;
+      --card-gap: 16px;
+      --card-pad: 12px;
+    }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    html, body { background: #09090B; color: #F1F5F9; font-family: 'Inter', system-ui, sans-serif; margin: 0; padding: 0; overflow-x: hidden; }
+    html, body {
+      background: var(--l0-canvas);
+      color: var(--text-primary);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      min-height: 100dvh;
+    }
+    .font-label { font-weight: 510; }
+    .font-title { font-weight: 600; }
     input, select, textarea { font-size: 16px; }
     @media (min-width: 768px) { input, select, textarea { font-size: 14px; } }
-    .scrollbar-thin::-webkit-scrollbar { height: 6px; width: 6px; }
-    .scrollbar-thin::-webkit-scrollbar-track { background: #121215; }
-    .scrollbar-thin::-webkit-scrollbar-thumb { background: #3F3F46; border-radius: 9999px; }
-    .tab-active { color: #EF4444; }
-    .glass-bar { background: rgba(17, 17, 20, 0.94); backdrop-filter: blur(12px); }
+    .scrollbar-thin::-webkit-scrollbar { height: 5px; width: 5px; }
+    .scrollbar-thin::-webkit-scrollbar-track { background: var(--l1-recessed); }
+    .scrollbar-thin::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.16); border-radius: 9999px; }
+    .tab-active { color: var(--accent); }
+    .glass-bar {
+      background: rgba(15, 16, 17, 0.92);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+    }
     .num { font-variant-numeric: tabular-nums; }
-    header.safe-top { padding-top: max(0.75rem, env(safe-area-inset-top)); }
-    nav.safe-bottom { padding-bottom: max(0.45rem, env(safe-area-inset-bottom)); }
-    main.safe-main { padding-bottom: calc(6.5rem + env(safe-area-inset-bottom)); }
+    header.safe-top {
+      padding-top: max(0.75rem, env(safe-area-inset-top));
+      border-bottom: 1px solid var(--hairline-subtle);
+    }
+    nav.safe-bottom {
+      padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+      border-top: 1px solid var(--hairline-subtle);
+      background: var(--l1-recessed);
+    }
+    main.safe-main {
+      padding-left: var(--gutter);
+      padding-right: var(--gutter);
+      padding-bottom: calc(6.75rem + env(safe-area-inset-bottom));
+    }
     @media (min-width: 768px) { main.safe-main { padding-bottom: 2.5rem; } }
+    .tab-view { display: flex; flex-direction: column; gap: var(--section-gap); }
+    .tab-view.hidden { display: none !important; }
+    .v6-surface {
+      background: var(--l2-surface);
+      border: 1px solid var(--hairline-subtle);
+      border-radius: 16px;
+      padding: var(--card-pad);
+    }
+    .v6-surface-elevated {
+      background: var(--l3-elevated);
+      border: 1px solid var(--hairline);
+      border-radius: 16px;
+    }
+    .v6-hairline-b { border-bottom: 1px solid var(--hairline-subtle); }
+    .v6-hairline-t { border-top: 1px solid var(--hairline-subtle); }
+    .v6-hairline-r { border-right: 1px solid var(--hairline-subtle); }
     button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, a:focus-visible {
-      outline: 2px solid #EF4444;
+      outline: 2px solid var(--accent);
       outline-offset: 2px;
     }
-    .text-zinc-500 { color: #A1A1AA !important; }
-    .gym-btn { min-height: 50px; }
+    .text-zinc-500 { color: #949BA4 !important; }
+    .gym-btn { min-height: 48px; }
     .gym-btn-lg { min-height: 54px; }
-    .mnav-btn[aria-current="page"]::before {
-      content: "";
-      position: absolute;
-      top: 0;
-      left: 22%;
-      right: 22%;
-      height: 2.5px;
-      border-radius: 999px;
-      background: #EF4444;
+    /* Material 3 5-tab bottom nav */
+    .mnav-btn {
+      color: #949BA4;
+      min-height: 56px;
+      transition: color 0.15s ease;
     }
+    .mnav-btn .mnav-pill {
+      width: 48px;
+      height: 28px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.15s ease;
+    }
+    .mnav-btn[aria-current="page"] { color: var(--accent); }
+    .mnav-btn[aria-current="page"] .mnav-pill { background: var(--accent-soft); }
+    .mnav-btn[aria-current="page"] svg { fill: rgba(95, 179, 168, 0.22); }
+    /* Sticky Rest Timer pill above bottom nav */
     #restTimerBar {
-      bottom: calc(4.85rem + env(safe-area-inset-bottom));
+      bottom: calc(4.9rem + env(safe-area-inset-bottom));
       transition: transform 0.2s ease, opacity 0.2s ease;
+      background: var(--l3-elevated);
+      border: 1px solid var(--hairline);
     }
     @media (min-width: 768px) { #restTimerBar { bottom: 1.25rem; } }
     #restTimerBar.timer-collapsed .timer-expand-only { display: none; }
-    #restTimerBar.timer-collapsed { width: auto; min-width: 170px; padding: 0.5rem 0.75rem; }
+    #restTimerBar.timer-collapsed { width: auto; min-width: 164px; padding: 0.4rem 0.7rem; border-radius: 999px; }
+    /* Single-layer Bottom Sheet */
+    #v6SheetScrim {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(0, 0, 0, 0.68);
+      backdrop-filter: blur(4px);
+      display: none;
+    }
+    #v6SheetScrim.open { display: block; }
+    .v6-sheet {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 61;
+      max-height: 88dvh;
+      max-width: 640px;
+      margin: 0 auto;
+      background: var(--l3-elevated);
+      border-top: 1px solid var(--hairline);
+      border-left: 1px solid var(--hairline-subtle);
+      border-right: 1px solid var(--hairline-subtle);
+      border-radius: 24px 24px 0 0;
+      padding: 12px 16px calc(20px + env(safe-area-inset-bottom));
+      overflow-y: auto;
+      transform: translateY(105%);
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+      visibility: hidden;
+    }
+    .v6-sheet.open {
+      transform: translateY(0);
+      pointer-events: auto;
+      visibility: visible;
+    }
+    .v6-sheet-handle {
+      width: 36px;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.18);
+      margin: 0 auto 12px;
+    }
+    /* Sticky macro budget bar inside Fuel */
+    .v6-sticky-macro {
+      position: sticky;
+      top: 60px;
+      z-index: 20;
+      background: rgba(8, 9, 10, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--hairline-subtle);
+    }
+    /* Status tones */
+    .tone-caution { color: var(--amber); }
+    .tone-alert { color: var(--coral); }
+    .tone-accent { color: var(--accent); }
+    .hc-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      background: var(--l2-surface);
+      border-radius: 16px;
+      border: 1px solid var(--hairline-subtle);
+      overflow: hidden;
+    }
+    .hc-strip-cell {
+      padding: 12px 8px;
+      text-align: center;
+    }
+    .hc-strip-cell + .hc-strip-cell {
+      border-left: 1px solid var(--hairline-subtle);
+    }
+    /* Toast with Undo */
+    #toast {
+      background: var(--l3-elevated);
+      color: var(--text-primary);
+      border: 1px solid var(--hairline);
+    }
+    /* Set completion soft wash */
+    .set-row-done {
+      background: rgba(95, 179, 168, 0.10) !important;
+      border-radius: 12px;
+    }
+    /* Kill any harsh border-red/shadow glow from legacy classes */
+    [class*="shadow-red"], [class*="ring-red"] { box-shadow: none !important; }
+    [class*="border-red-"] { border-color: rgba(95, 179, 168, 0.35) !important; }
+    .bg-red-600 { background-color: #5FB3A8 !important; color: #08090A !important; }
+    .bg-red-600:hover { background-color: #71C2B7 !important; }
+    .bg-red-500 { background-color: #5FB3A8 !important; color: #08090A !important; }
+    .bg-red-600\/15, .bg-red-600\/20 { background-color: rgba(95, 179, 168, 0.14) !important; }
+    .text-red-400, .text-red-500 { color: #5FB3A8 !important; }
   </style>
 </head>
 <body class="min-h-[100dvh] bg-bg text-zinc-100 flex flex-col">
 
   <!-- Top Header -->
-  <header class="sticky top-0 z-30 glass-bar border-b border-line px-4 pb-3 safe-top">
-    <div class="max-w-6xl mx-auto flex items-center justify-between gap-3">
+  <header class="sticky top-0 z-30 glass-bar px-4 pb-3 safe-top">
+    <div class="max-w-5xl mx-auto flex items-center justify-between gap-3">
       <div class="flex items-center gap-2.5 min-w-0">
-        <div class="w-9 h-9 rounded-xl bg-red-600/15 border border-red-600/30 flex items-center justify-center shrink-0">
-          <i data-lucide="dumbbell" class="w-5 h-5 text-red-500"></i>
+        <div class="w-8 h-8 rounded-xl bg-accentSoft flex items-center justify-center shrink-0">
+          <i data-lucide="dumbbell" class="w-4 h-4 text-accent"></i>
         </div>
         <div class="min-w-0">
           <div class="flex items-center gap-2">
-            <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-white truncate">PB II Coach</h1>
-            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-red-600/15 text-red-400 border border-red-600/40">4-Day Non-Comp</span>
+            <h1 class="text-sm sm:text-base font-title tracking-tight text-white truncate">PB II Coach</h1>
+            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-label bg-accentSoft text-accent">v6</span>
           </div>
-          <p class="text-[11px] text-zinc-400 truncate" id="headerSubtitle">Block I • Week 1 of 16</p>
+          <p class="text-[11px] text-zinc-400 truncate num" id="headerSubtitle">Block I • Week 1 of 16</p>
         </div>
       </div>
 
-      <!-- Desktop Nav -->
-      <nav class="hidden md:flex items-center gap-1 bg-zinc-900/70 p-1 rounded-xl border border-line" aria-label="Main navigation">
-        <button data-tab="dashboard" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5"><i data-lucide="layout-dashboard" class="w-3.5 h-3.5"></i>Coach</button>
-        <button data-tab="workout" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5"><i data-lucide="dumbbell" class="w-3.5 h-3.5"></i>Train</button>
-        <button data-tab="nutrition" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5"><i data-lucide="utensils" class="w-3.5 h-3.5"></i>Fuel</button>
-        <button data-tab="progress" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5"><i data-lucide="trending-up" class="w-3.5 h-3.5"></i>Progress</button>
-        <button data-tab="aicoach" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 relative"><i data-lucide="message-square" class="w-3.5 h-3.5"></i>AI<span id="aiNavBadge" class="hidden ml-0.5 px-1.5 py-0.2 rounded-full bg-red-600 text-[9px] font-bold text-white leading-tight"></span></button>
-        <button data-tab="tools" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5"><i data-lucide="calculator" class="w-3.5 h-3.5"></i>Tools</button>
+      <!-- Desktop 5-Tab Nav -->
+      <nav class="hidden md:flex items-center gap-1 bg-recessed p-1 rounded-xl" style="border:1px solid rgba(255,255,255,0.06)" aria-label="Main navigation">
+        <button data-tab="dashboard" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-label transition flex items-center gap-1.5"><i data-lucide="home" class="w-3.5 h-3.5"></i>Today</button>
+        <button data-tab="workout" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-label transition flex items-center gap-1.5"><i data-lucide="dumbbell" class="w-3.5 h-3.5"></i>Train</button>
+        <button data-tab="nutrition" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-label transition flex items-center gap-1.5"><i data-lucide="utensils" class="w-3.5 h-3.5"></i>Fuel</button>
+        <button data-tab="aicoach" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-label transition flex items-center gap-1.5 relative"><i data-lucide="sparkles" class="w-3.5 h-3.5"></i>Coach<span id="aiNavBadge" class="hidden ml-0.5 px-1.5 py-0.2 rounded-full bg-accent text-[9px] font-title text-[#08090A] leading-tight"></span></button>
+        <button data-tab="progress" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-label transition flex items-center gap-1.5"><i data-lucide="bar-chart-2" class="w-3.5 h-3.5"></i>Stats</button>
       </nav>
 
       <!-- Header Right Controls -->
-      <div class="flex items-center gap-2 shrink-0">
-        <button id="unitToggle" class="px-2.5 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 border border-line text-xs font-bold text-zinc-200 transition num" title="Toggle lb / kg">lb</button>
-        <button id="timerToggleBtn" class="px-2.5 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 border border-line text-xs font-semibold text-zinc-100 flex items-center gap-1.5 transition">
-          <i data-lucide="timer" class="w-3.5 h-3.5"></i>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="unitToggle" type="button" class="px-2.5 h-9 rounded-lg bg-panel hover:bg-elevated text-xs font-title text-zinc-200 transition num" style="border:1px solid rgba(255,255,255,0.06)" aria-label="Toggle weight unit lb or kg">lb</button>
+        <button id="timerToggleBtn" type="button" class="px-2.5 h-9 rounded-lg bg-panel hover:bg-elevated text-xs font-label text-zinc-200 flex items-center gap-1.5 transition" style="border:1px solid rgba(255,255,255,0.06)" aria-label="Open rest timer">
+          <i data-lucide="timer" class="w-3.5 h-3.5 text-accent"></i>
           <span id="headerTimerText" class="num">Rest</span>
+        </button>
+        <button id="settingsBtn" type="button" onclick="openSettingsSheet()" class="w-9 h-9 rounded-lg bg-panel hover:bg-elevated text-zinc-300 hover:text-white flex items-center justify-center transition" style="border:1px solid rgba(255,255,255,0.06)" aria-label="Settings, backup, and Health Connect">
+          <i data-lucide="settings" class="w-4 h-4"></i>
         </button>
       </div>
     </div>
@@ -947,7 +1139,7 @@
             <div class="flex gap-1.5">
               <select id="aiModelSelect" class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-card border border-line text-xs text-white focus:outline-none focus:border-red-500">
                 <option value="gemini-2.5-flash">gemini-2.5-flash (Recommended)</option>
-                <option value="gemini-3.8-flash">gemini-3.8-flash</option>
+                <option value="gemini-2.5-flash">gemini-2.5-flash (Recommended)</option>
                 <option value="gemini-4-hydrogen">gemini-4-hydrogen</option>
                 <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite</option>
                 <option value="custom">Custom model ID…</option>
@@ -1051,15 +1243,115 @@
 
   </main>
 
-  <!-- Mobile Bottom Navigation -->
-  <nav class="md:hidden fixed bottom-0 left-0 right-0 z-30 glass-bar border-t border-line grid grid-cols-6 pt-1 px-0.5 safe-bottom" aria-label="Mobile navigation">
-    <button data-tab="dashboard" class="mnav-btn relative min-h-[50px] flex flex-col items-center justify-center gap-0.5 py-1 text-[10px] font-semibold"><i data-lucide="layout-dashboard" class="w-4 h-4"></i><span>Coach</span></button>
-    <button data-tab="workout" class="mnav-btn relative min-h-[50px] flex flex-col items-center justify-center gap-0.5 py-1 text-[10px] font-semibold"><i data-lucide="dumbbell" class="w-4 h-4"></i><span>Train</span></button>
-    <button data-tab="nutrition" class="mnav-btn relative min-h-[50px] flex flex-col items-center justify-center gap-0.5 py-1 text-[10px] font-semibold"><i data-lucide="utensils" class="w-4 h-4"></i><span>Fuel</span></button>
-    <button data-tab="progress" class="mnav-btn relative min-h-[50px] flex flex-col items-center justify-center gap-0.5 py-1 text-[10px] font-semibold"><i data-lucide="trending-up" class="w-4 h-4"></i><span>Stats</span></button>
-    <button data-tab="aicoach" class="mnav-btn relative min-h-[50px] flex flex-col items-center justify-center gap-0.5 py-1 text-[10px] font-semibold"><i data-lucide="message-square" class="w-4 h-4"></i><span>AI</span><span id="aiMobBadge" class="hidden absolute top-0.5 right-2.5 w-2 h-2 rounded-full bg-red-500"></span></button>
-    <button data-tab="tools" class="mnav-btn relative min-h-[50px] flex flex-col items-center justify-center gap-0.5 py-1 text-[10px] font-semibold"><i data-lucide="calculator" class="w-4 h-4"></i><span>Tools</span></button>
+  <!-- Mobile Bottom Navigation (5-Tab Material 3 Discipline) -->
+  <nav class="md:hidden fixed bottom-0 left-0 right-0 z-30 grid grid-cols-5 px-1 pt-1 safe-bottom" aria-label="Mobile navigation">
+    <button type="button" data-tab="dashboard" class="mnav-btn relative flex flex-col items-center justify-center gap-0.5 text-[11px] font-label">
+      <span class="mnav-pill"><i data-lucide="home" class="w-[18px] h-[18px]"></i></span>
+      <span>Today</span>
+    </button>
+    <button type="button" data-tab="workout" class="mnav-btn relative flex flex-col items-center justify-center gap-0.5 text-[11px] font-label">
+      <span class="mnav-pill"><i data-lucide="dumbbell" class="w-[18px] h-[18px]"></i></span>
+      <span>Train</span>
+    </button>
+    <button type="button" data-tab="nutrition" class="mnav-btn relative flex flex-col items-center justify-center gap-0.5 text-[11px] font-label">
+      <span class="mnav-pill"><i data-lucide="utensils" class="w-[18px] h-[18px]"></i></span>
+      <span>Fuel</span>
+    </button>
+    <button type="button" data-tab="aicoach" class="mnav-btn relative flex flex-col items-center justify-center gap-0.5 text-[11px] font-label">
+      <span class="mnav-pill relative"><i data-lucide="sparkles" class="w-[18px] h-[18px]"></i><span id="aiMobBadge" class="hidden absolute top-0.5 right-1.5 w-2 h-2 rounded-full bg-accent"></span></span>
+      <span>Coach</span>
+    </button>
+    <button type="button" data-tab="progress" class="mnav-btn relative flex flex-col items-center justify-center gap-0.5 text-[11px] font-label">
+      <span class="mnav-pill"><i data-lucide="bar-chart-2" class="w-[18px] h-[18px]"></i></span>
+      <span>Stats</span>
+    </button>
   </nav>
+
+  <!-- Single-Layer Bottom Sheet Scrim -->
+  <div id="v6SheetScrim" onclick="closeAllSheets()" aria-hidden="true"></div>
+
+  <!-- Sheet 1: Settings / Backup / Health Connect -->
+  <div id="sheetSettings" class="v6-sheet" role="dialog" aria-modal="true" aria-labelledby="sheetSettingsTitle">
+    <div class="v6-sheet-handle"></div>
+    <div class="flex items-center justify-between mb-4">
+      <h2 id="sheetSettingsTitle" class="text-base font-title text-white">Settings &amp; Backup</h2>
+      <button type="button" onclick="closeAllSheets()" class="w-9 h-9 rounded-full bg-panel hover:bg-zinc-700 flex items-center justify-center text-zinc-300" aria-label="Close settings">
+        <i data-lucide="x" class="w-4 h-4"></i>
+      </button>
+    </div>
+    <div class="space-y-4">
+      <div class="v6-surface space-y-2.5">
+        <div class="flex items-center justify-between">
+          <div>
+            <div class="text-xs font-title text-white">Units &amp; Bar Defaults</div>
+            <div class="text-[11px] text-zinc-400">Syncs across workout logger &amp; 55-lb plate math</div>
+          </div>
+          <button type="button" onclick="document.getElementById('unitToggle').click(); renderSettingsSummary();" id="settingsUnitBtn" class="px-3 py-1.5 rounded-lg bg-accentSoft text-accent text-xs font-title num">lb</button>
+        </div>
+      </div>
+
+      <div class="v6-surface space-y-2.5">
+        <div class="flex items-center justify-between">
+          <div class="text-xs font-title text-white">Health Connect Feed</div>
+          <span id="settingsHealthBadge" class="text-[10px] font-label px-2 py-0.5 rounded-full bg-accentSoft text-accent">Standalone PWA</span>
+        </div>
+        <p class="text-[11px] text-zinc-400">Honest standalone mode — daily manual check-in or CSV/JSON import with preview and Undo. Native Kotlin/Capacitor bridge contract ready on <code class="text-zinc-200">window.PB2HealthBridge</code>.</p>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" onclick="closeAllSheets(); openHealthCheckinSheet();" class="flex-1 min-h-[44px] px-3 rounded-xl bg-accent text-[#08090A] text-xs font-title">Daily Check-In</button>
+          <button type="button" onclick="syncHealthNowFromSheet()" class="min-h-[44px] px-3 rounded-xl bg-recessed text-zinc-200 text-xs font-label" style="border:1px solid rgba(255,255,255,0.08)">Sync Now</button>
+        </div>
+      </div>
+
+      <div class="v6-surface space-y-2.5">
+        <div class="text-xs font-title text-white">Data Backup (pb2_coach_state_v1)</div>
+        <p class="text-[11px] text-zinc-400">Deep-merges <code class="text-zinc-300">profile</code>, <code class="text-zinc-300">ai</code>, <code class="text-zinc-300">healthMetrics</code>, <code class="text-zinc-300">healthSync</code>, and <code class="text-zinc-300">platePrefs</code> on import. All 16 weeks including deadlifts stay intact.</p>
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" onclick="if(typeof exportData==='function') exportData();" class="min-h-[44px] px-3 rounded-xl bg-recessed hover:bg-zinc-700 text-zinc-100 text-xs font-label flex items-center justify-center gap-1.5" style="border:1px solid rgba(255,255,255,0.08)"><i data-lucide="download" class="w-3.5 h-3.5"></i>Export JSON</button>
+          <label class="min-h-[44px] px-3 rounded-xl bg-recessed hover:bg-zinc-700 text-zinc-100 text-xs font-label flex items-center justify-center gap-1.5 cursor-pointer" style="border:1px solid rgba(255,255,255,0.08)"><i data-lucide="upload" class="w-3.5 h-3.5"></i>Import JSON
+            <input type="file" accept=".json,application/json" onchange="if(typeof importData==='function') importData({target:this});" class="hidden" />
+          </label>
+        </div>
+      </div>
+
+      <div class="v6-surface flex items-center justify-between">
+        <div>
+          <div class="text-xs font-title text-white">Quick Jump: Tools &amp; Calculators</div>
+          <div class="text-[11px] text-zinc-400">55-lb Plate Math, Warm-up, 1RM &amp; Sticking Points</div>
+        </div>
+        <button type="button" onclick="closeAllSheets(); openStatsSub('tools');" class="px-3 py-2 rounded-xl bg-recessed text-xs font-label text-accent" style="border:1px solid rgba(255,255,255,0.08)">Open</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sheet 2: Quick 10-Second Health Connect Check-In / CSV-JSON Import -->
+  <div id="sheetHealthCheckin" class="v6-sheet" role="dialog" aria-modal="true" aria-labelledby="sheetHealthTitle">
+    <div class="v6-sheet-handle"></div>
+    <div class="flex items-center justify-between mb-3">
+      <div>
+        <h2 id="sheetHealthTitle" class="text-base font-title text-white">Daily Check-In</h2>
+        <p class="text-[11px] text-zinc-400">Standalone PWA — Daily Import / Check-In</p>
+      </div>
+      <button type="button" onclick="closeAllSheets()" class="w-9 h-9 rounded-full bg-panel hover:bg-zinc-700 flex items-center justify-center text-zinc-300" aria-label="Close health check-in">
+        <i data-lucide="x" class="w-4 h-4"></i>
+      </button>
+    </div>
+    <div id="sheetHealthBody" class="space-y-3"></div>
+  </div>
+
+  <!-- Sheet 3: Dedicated 55-lb Plate Math SVG Bottom Sheet -->
+  <div id="sheetPlate" class="v6-sheet" role="dialog" aria-modal="true" aria-labelledby="sheetPlateTitle">
+    <div class="v6-sheet-handle"></div>
+    <div class="flex items-center justify-between mb-3">
+      <div>
+        <h2 id="sheetPlateTitle" class="text-base font-title text-white">55-lb Plate Math</h2>
+        <p class="text-[11px] text-zinc-400">Color-coded SVG sleeve schematic · per-side breakdown</p>
+      </div>
+      <button type="button" onclick="closeAllSheets()" class="w-9 h-9 rounded-full bg-panel hover:bg-zinc-700 flex items-center justify-center text-zinc-300" aria-label="Close plate math sheet">
+        <i data-lucide="x" class="w-4 h-4"></i>
+      </button>
+    </div>
+    <div id="sheetPlateMount" class="space-y-3"></div>
+  </div>
 
   <!-- In-Page Modal (Reset Confirmation / Exercise Swap) -->
   <div id="modalOverlay" class="hidden fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4">
@@ -1454,11 +1746,28 @@
       return windowVals.reduce((a, b) => a + b, 0) / windowVals.length;
     }
 
-    function toast(msg, ms = 2600) {
+    function toast(msg, ms = 2600, undoLabel = '', onUndo = null) {
       const el = document.getElementById('toast');
-      el.innerHTML = `<span>${escapeHtml(msg)}</span>`;
-      el.classList.remove('hidden');
+      if (!el) return;
       clearTimeout(toast._t);
+      el.innerHTML = '';
+      const span = document.createElement('span');
+      span.textContent = msg;
+      el.appendChild(span);
+      if (undoLabel && typeof onUndo === 'function') {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = undoLabel;
+        btn.className = 'px-2.5 py-1 rounded-lg bg-accentSoft text-accent text-xs font-title shrink-0';
+        btn.onclick = () => {
+          clearTimeout(toast._t);
+          el.classList.add('hidden');
+          onUndo();
+        };
+        el.appendChild(btn);
+        ms = Math.max(ms, 8000);
+      }
+      el.classList.remove('hidden');
       toast._t = setTimeout(() => el.classList.add('hidden'), ms);
     }
     function toastUndo(msg, onUndo, ms = 8000) {
@@ -2841,8 +3150,8 @@
     }
 
     function getActiveAiModel() {
-      const m = (state.ai && state.ai.model) || 'gemini-3.8-flash';
-      if (m === 'custom') return (state.ai.customModel || '').trim() || 'gemini-3.8-flash';
+      const m = (state.ai && state.ai.model) || 'gemini-2.5-flash';
+      if (m === 'custom') return (state.ai.customModel || '').trim() || 'gemini-2.5-flash';
       return m;
     }
 
@@ -2978,7 +3287,7 @@
     }
 
     let aiAbortCtrl = null;
-    const FALLBACK_MODELS = ['gemini-3.5-flash-lite', 'gemini-4-hydrogen', 'gemini-3.1-flash-lite', 'gemini-2.5-flash', 'gemini-3.8-flash'];
+    const FALLBACK_MODELS = ['gemini-2.5-flash', 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-4-hydrogen'];
 
     function getModelChain() {
       const primary = getActiveAiModel();
@@ -3125,7 +3434,7 @@
       document.getElementById('aiApiKeyInput').value = state.ai.apiKey || '';
       const modelSel = document.getElementById('aiModelSelect');
       const customInput = document.getElementById('aiCustomModelInput');
-      const knownModels = ['gemini-3.8-flash', 'gemini-4-hydrogen', 'gemini-3.5-flash-lite', 'gemini-2.5-flash'];
+      const knownModels = ['gemini-2.5-flash', 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-4-hydrogen'];
       if (knownModels.includes(state.ai.model)) {
         modelSel.value = state.ai.model;
         customInput.classList.add('hidden');
@@ -3906,14 +4215,21 @@
       if (aiBadge) aiBadge.textContent = isNative ? 'Native' : 'Standalone';
 
       const metricsRow = `
-        <div class="grid grid-cols-4 gap-1.5 text-center">
-          <div class="rounded-xl bg-card border border-line p-2"><div class="text-[9px] text-zinc-400 uppercase font-bold">Sleep</div><div class="text-xs font-extrabold text-white num">${m && m.sleepMin != null ? (m.sleepMin / 60).toFixed(1) + 'h' : '—'}</div></div>
-          <div class="rounded-xl bg-card border border-line p-2"><div class="text-[9px] text-zinc-400 uppercase font-bold">RHR</div><div class="text-xs font-extrabold text-white num">${m && m.rhr != null ? m.rhr : '—'}</div></div>
-          <div class="rounded-xl bg-card border border-line p-2"><div class="text-[9px] text-zinc-400 uppercase font-bold">HRV</div><div class="text-xs font-extrabold text-white num">${m && m.hrv != null ? m.hrv : '—'}</div></div>
-          <div class="rounded-xl bg-card border border-line p-2"><div class="text-[9px] text-zinc-400 uppercase font-bold">Steps</div><div class="text-xs font-extrabold text-white num">${m && m.steps != null ? Number(m.steps).toLocaleString() : '—'}</div></div>
+        <div class="hc-strip" role="button" tabindex="0" onclick="openHealthCheckinSheet()" onkeydown="if(event.key==='Enter'||event.key===' ')openHealthCheckinSheet()" aria-label="Open daily Health Connect check-in">
+          <div class="hc-strip-cell">
+            <div class="text-[10px] text-zinc-400 uppercase font-label tracking-wider">Sleep</div>
+            <div class="text-sm font-title text-white num mt-0.5">${m && m.sleepMin != null ? (m.sleepMin / 60).toFixed(1) + 'h' : '—'}</div>
+          </div>
+          <div class="hc-strip-cell">
+            <div class="text-[10px] text-zinc-400 uppercase font-label tracking-wider">RHR / HRV</div>
+            <div class="text-sm font-title text-white num mt-0.5">${m && m.rhr != null ? m.rhr : '—'} <span class="text-zinc-500 font-normal">/</span> ${m && m.hrv != null ? m.hrv : '—'}</div>
+          </div>
+          <div class="hc-strip-cell">
+            <div class="text-[10px] text-zinc-400 uppercase font-label tracking-wider">Steps</div>
+            <div class="text-sm font-title text-white num mt-0.5">${m && m.steps != null ? Number(m.steps).toLocaleString() : '—'}</div>
+          </div>
         </div>`;
-
-      const body = document.getElementById('dashHealthBody');
+const body = document.getElementById('dashHealthBody');
       if (body) {
         body.innerHTML = `
           ${metricsRow}
@@ -4138,6 +4454,208 @@
         }).catch(() => {});
       });
     }
+  
+    // =========================================================================
+    // PB II COACH v6 — SINGLE-LAYER SHEETS, STATS SEGMENT, HAPTICS & KEYBOARD
+    // =========================================================================
+    function closeAllSheets() {
+      const scrim = document.getElementById('v6SheetScrim');
+      if (scrim) scrim.classList.remove('open');
+      document.querySelectorAll('.v6-sheet.open').forEach(s => s.classList.remove('open'));
+    }
+    function openSheet(id) {
+      closeAllSheets();
+      const scrim = document.getElementById('v6SheetScrim');
+      const el = document.getElementById(id);
+      if (scrim && el) {
+        scrim.classList.add('open');
+        el.classList.add('open');
+        if (window.lucide) lucide.createIcons();
+      }
+    }
+    function renderSettingsSummary() {
+      const ub = document.getElementById('settingsUnitBtn');
+      if (ub) ub.textContent = state.unit;
+      const hb = document.getElementById('settingsHealthBadge');
+      if (hb) {
+        const isNative = !!(window.PB2HealthBridge && window.PB2HealthBridge.getNative());
+        hb.textContent = isNative ? 'Health Connect' : 'Standalone PWA';
+      }
+    }
+    function openSettingsSheet() {
+      renderSettingsSummary();
+      openSheet('sheetSettings');
+    }
+    async function syncHealthNowFromSheet() {
+      if (window.PB2HealthBridge && typeof window.PB2HealthBridge.syncDaily === 'function') {
+        await window.PB2HealthBridge.syncDaily(true);
+        renderHealthFeedUI();
+        renderSettingsSummary();
+        toast('Health check synced');
+      }
+    }
+    function openHealthCheckinSheet() {
+      const body = document.getElementById('sheetHealthBody');
+      if (body) {
+        const today = todayISO();
+        const m = (state.healthMetrics && state.healthMetrics[today]) || {};
+        body.innerHTML = `
+          <div class="grid grid-cols-2 gap-2.5">
+            <label class="block text-[11px] font-label text-zinc-400">Sleep (hours)
+              <input id="hcSheetSleep" type="number" step="0.1" value="${m.sleepMin != null ? (m.sleepMin / 60).toFixed(1) : ''}" placeholder="7.5" class="mt-1 w-full min-h-[44px] rounded-xl bg-recessed px-3 text-white num" style="border:1px solid rgba(255,255,255,0.08)" />
+            </label>
+            <label class="block text-[11px] font-label text-zinc-400">Resting HR (bpm)
+              <input id="hcSheetRhr" type="number" value="${m.rhr != null ? m.rhr : ''}" placeholder="58" class="mt-1 w-full min-h-[44px] rounded-xl bg-recessed px-3 text-white num" style="border:1px solid rgba(255,255,255,0.08)" />
+            </label>
+            <label class="block text-[11px] font-label text-zinc-400">HRV (ms)
+              <input id="hcSheetHrv" type="number" value="${m.hrv != null ? m.hrv : ''}" placeholder="64" class="mt-1 w-full min-h-[44px] rounded-xl bg-recessed px-3 text-white num" style="border:1px solid rgba(255,255,255,0.08)" />
+            </label>
+            <label class="block text-[11px] font-label text-zinc-400">Steps
+              <input id="hcSheetSteps" type="number" value="${m.steps != null ? m.steps : ''}" placeholder="8500" class="mt-1 w-full min-h-[44px] rounded-xl bg-recessed px-3 text-white num" style="border:1px solid rgba(255,255,255,0.08)" />
+            </label>
+          </div>
+          <div class="flex gap-2 pt-1">
+            <button type="button" onclick="saveHealthFromSheet()" class="flex-1 min-h-[48px] rounded-xl bg-accent text-[#08090A] text-xs font-title">Save Check-In</button>
+            <label class="min-h-[48px] px-3 rounded-xl bg-recessed text-zinc-200 text-xs font-label flex items-center gap-1.5 cursor-pointer" style="border:1px solid rgba(255,255,255,0.08)">
+              <i data-lucide="upload" class="w-3.5 h-3.5"></i>CSV/JSON
+              <input type="file" accept=".csv,.json,text/csv,application/json" onchange="handleHealthFileImport(this); closeAllSheets();" class="hidden" />
+            </label>
+          </div>
+        `;
+      }
+      openSheet('sheetHealthCheckin');
+    }
+    function saveHealthFromSheet() {
+      const today = todayISO();
+      const prev = state.healthMetrics[today] ? { ...state.healthMetrics[today] } : null;
+      const s = parseFloat(document.getElementById('hcSheetSleep').value);
+      const r = parseFloat(document.getElementById('hcSheetRhr').value);
+      const h = parseFloat(document.getElementById('hcSheetHrv').value);
+      const st = parseInt(document.getElementById('hcSheetSteps').value, 10);
+      state.healthMetrics[today] = Object.assign({}, prev || {}, {
+        sleepMin: Number.isFinite(s) ? Math.round(s * 60) : (prev ? prev.sleepMin : null),
+        rhr: Number.isFinite(r) ? r : (prev ? prev.rhr : null),
+        hrv: Number.isFinite(h) ? h : (prev ? prev.hrv : null),
+        steps: Number.isFinite(st) ? st : (prev ? prev.steps : null),
+        source: 'manual',
+        syncedAt: new Date().toISOString()
+      });
+      saveState();
+      renderHealthFeedUI();
+      closeAllSheets();
+      toast('Daily check-in saved', 8000, 'Undo', () => {
+        if (prev) state.healthMetrics[today] = prev;
+        else delete state.healthMetrics[today];
+        saveState();
+        renderHealthFeedUI();
+      });
+    }
+    function openPlateSheet(weightVal) {
+      const mount = document.getElementById('sheetPlateMount');
+      const target = Number.isFinite(parseFloat(weightVal)) ? parseFloat(weightVal) : (state.unit === 'kg' ? 100 : 225);
+      if (typeof renderPlateCalculator === 'function') {
+        const input = document.getElementById('plateTargetInput');
+        if (input) input.value = String(target);
+        renderPlateCalculator(target);
+      }
+      if (mount) {
+        const out = document.getElementById('plateCalcOutput');
+        const unit = state.unit || 'lb';
+        mount.innerHTML = `
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="openPlateSheet(${Math.max(0, target - (unit === 'kg' ? 2.5 : 5))})" class="w-12 min-h-[44px] rounded-xl bg-recessed text-white font-title num" style="border:1px solid rgba(255,255,255,0.08)">−${unit === 'kg' ? '2.5' : '5'}</button>
+            <input type="number" step="${unit === 'kg' ? '1.25' : '2.5'}" value="${target}" onchange="openPlateSheet(this.value)" class="flex-1 min-h-[44px] rounded-xl bg-recessed text-center text-base font-title text-white num" style="border:1px solid rgba(255,255,255,0.08)" aria-label="Target barbell weight" />
+            <button type="button" onclick="openPlateSheet(${target + (unit === 'kg' ? 2.5 : 5)})" class="w-12 min-h-[44px] rounded-xl bg-recessed text-white font-title num" style="border:1px solid rgba(255,255,255,0.08)">+${unit === 'kg' ? '2.5' : '5'}</button>
+          </div>
+          <div class="v6-surface">${out ? out.innerHTML : '<div class="text-xs text-zinc-400">Open Stats → Tools to configure plate inventory.</div>'}</div>
+        `;
+      }
+      openSheet('sheetPlate');
+    }
+    function openStatsSub(sub) {
+      if (state.activeTab !== 'progress' && state.activeTab !== 'tools') {
+        switchTab('progress');
+      }
+      const pTab = document.getElementById('tab-progress');
+      const tTab = document.getElementById('tab-tools');
+      const bp = document.getElementById('segProgressBtn');
+      const bt = document.getElementById('segToolsBtn');
+      if (sub === 'tools') {
+        if (pTab) pTab.classList.remove('hidden');
+        if (tTab) tTab.classList.remove('hidden');
+        if (bp) { bp.className = 'py-2 rounded-lg text-xs font-label text-zinc-400 transition'; }
+        if (bt) { bt.className = 'py-2 rounded-lg text-xs font-title bg-accentSoft text-accent transition'; }
+        if (typeof renderTools === 'function') renderTools();
+        if (typeof renderPlateCalculator === 'function') renderPlateCalculator();
+        if (tTab) tTab.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } else {
+        if (tTab) tTab.classList.add('hidden');
+        if (pTab) pTab.classList.remove('hidden');
+        if (bp) { bp.className = 'py-2 rounded-lg text-xs font-title bg-accentSoft text-accent transition'; }
+        if (bt) { bt.className = 'py-2 rounded-lg text-xs font-label text-zinc-400 transition'; }
+        if (typeof renderProgress === 'function') renderProgress();
+      }
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // Override switchTab cleanly to map legacy 'tools' into the 5-tab Stats screen
+    const _origSwitchTabV6 = switchTab;
+    switchTab = function(tab) {
+      closeAllSheets();
+      if (tab === 'tools') {
+        _origSwitchTabV6('progress');
+        openStatsSub('tools');
+        return;
+      }
+      _origSwitchTabV6(tab);
+      document.querySelectorAll('.nav-btn').forEach(b => {
+        const active = b.dataset.tab === tab;
+        b.classList.toggle('bg-accentSoft', active);
+        b.classList.toggle('text-accent', active);
+        b.classList.toggle('text-zinc-400', !active);
+      });
+      document.querySelectorAll('.mnav-btn').forEach(b => {
+        const active = b.dataset.tab === tab;
+        if (active) b.setAttribute('aria-current', 'page');
+        else b.removeAttribute('aria-current');
+      });
+    };
+
+    // Global Escape key closes active sheet or modal
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeAllSheets();
+        const m = document.getElementById('modalOverlay');
+        if (m && !m.classList.contains('hidden')) m.classList.add('hidden');
+      }
+    });
+
+    // Auto-collapse Rest Timer pill when soft keyboard opens via visualViewport
+    if (window.visualViewport) {
+      const _vvBase = window.visualViewport.height;
+      window.visualViewport.addEventListener('resize', () => {
+        const bar = document.getElementById('restTimerBar');
+        if (!bar || bar.classList.contains('hidden')) return;
+        const kbOpen = window.visualViewport.height < _vvBase * 0.78;
+        if (kbOpen) bar.classList.add('timer-collapsed');
+      });
+    }
+
+    // Haptic tick on set completion buttons
+    document.addEventListener('click', (e) => {
+      const btn = e.target.closest('button');
+      if (!btn) return;
+      const aria = (btn.getAttribute('aria-label') || '').toLowerCase();
+      if (aria.includes('complete set') || aria.includes('mark set')) {
+        try { navigator.vibrate?.(15); } catch (_) {}
+      }
+    });
+    // Ensure initial nav highlight matches v6 tokens
+    (function initV6UI() {
+      const tab = state && state.activeTab ? (state.activeTab === 'tools' ? 'progress' : state.activeTab) : 'dashboard';
+      switchTab(tab);
+    })();
+
   </script>
 </body>
 </html>
