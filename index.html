@@ -5,6 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>PB II Coach — Trainer &amp; Dietitian</title>
   <meta name="theme-color" content="#09090B" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -212,7 +215,7 @@
           </div>
           <form id="quickWeightForm" class="flex gap-2">
             <input type="number" step="0.1" id="quickWeightInput" placeholder="Weight" required class="flex-1 bg-zinc-900 border border-line rounded-xl px-3 py-2 text-white outline-none focus:border-red-600" />
-            <input type="number" step="0.1" id="quickWaistInput" placeholder="Waist (opt)" class="w-28 bg-zinc-900 border border-line rounded-xl px-3 py-2 text-white outline-none focus:border-red-600" />
+            <input type="number" step="0.1" id="quickWaistInput" placeholder="Waist" class="w-24 sm:w-28 bg-zinc-900 border border-line rounded-xl px-3 py-2 text-white outline-none focus:border-red-600" />
             <button type="submit" class="px-4 py-2 rounded-xl bg-zinc-700 hover:bg-zinc-300 text-white font-bold text-xs transition">Log</button>
           </form>
         </div>
@@ -835,7 +838,7 @@
     };
 
     const STORE_KEY = 'pb2_coach_state_v1';
-    const TODAY = new Date().toISOString().slice(0, 10);
+    const TODAY = (() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; })();
 
     function defaultState() {
       return {
@@ -2195,6 +2198,13 @@
     initWeekSelect();
     updateTimerUI();
     switchTab(state.activeTab || 'dashboard');
+
+    // Register Offline PWA Service Worker
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
   </script>
 </body>
 </html>
