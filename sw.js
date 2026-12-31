@@ -1,4 +1,4 @@
-const CACHE_NAME = 'pb2-coach-v1';
+const CACHE_NAME = 'pb2-coach-v2';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -34,7 +34,7 @@ self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   const url = event.request.url;
   // Don't cache live Open Food Facts search queries
-  if (url.includes('openfoodfacts.org')) return;
+  if (url.includes('openfoodfacts.org') || url.includes('generativelanguage.googleapis.com')) return;
 
   event.respondWith((async () => {
     const cache = await caches.open(CACHE_NAME);

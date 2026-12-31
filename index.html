@@ -73,6 +73,7 @@
         <button data-tab="workout" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5"><i data-lucide="dumbbell" class="w-3.5 h-3.5"></i>Train</button>
         <button data-tab="nutrition" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5"><i data-lucide="utensils" class="w-3.5 h-3.5"></i>Fuel</button>
         <button data-tab="progress" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5"><i data-lucide="trending-up" class="w-3.5 h-3.5"></i>Progress</button>
+        <button data-tab="aicoach" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 relative"><i data-lucide="message-square" class="w-3.5 h-3.5"></i>AI<span id="aiNavBadge" class="hidden ml-0.5 px-1.5 py-0.2 rounded-full bg-red-600 text-[9px] font-bold text-white leading-tight"></span></button>
         <button data-tab="tools" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5"><i data-lucide="calculator" class="w-3.5 h-3.5"></i>Tools</button>
       </nav>
 
@@ -711,15 +712,152 @@
       </div>
     </section>
 
+
+    <!-- ===================================================================== -->
+    <!-- TAB: AI COACH (OFFLINE QUEUE + GEMINI API + TRAINABLE PERSONA)        -->
+    <!-- ===================================================================== -->
+    <section id="tab-aicoach" class="tab-view hidden space-y-4">
+      <!-- Status & Sync Header -->
+      <div class="rounded-2xl bg-panel border border-line p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
+        <div class="space-y-1">
+          <div class="flex items-center gap-2 flex-wrap">
+            <h2 class="text-base font-extrabold text-white flex items-center gap-2">
+              <i data-lucide="bot" class="w-5 h-5 text-red-500"></i>
+              <span>Onboard AI Coach</span>
+            </h2>
+            <span id="aiStatusPill" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-zinc-800 border border-line text-zinc-300 flex items-center gap-1.5">
+              <span id="aiStatusDot" class="w-2 h-2 rounded-full bg-zinc-500"></span>
+              <span id="aiStatusText">Checking…</span>
+            </span>
+          </div>
+          <p id="aiSubStatus" class="text-xs text-zinc-400">Logs save locally offline and auto-sync when you reconnect.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="aiSyncBtn" class="px-3.5 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-xs font-bold text-white flex items-center gap-1.5 transition">
+            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+            <span>Sync &amp; Coach Me</span>
+          </button>
+          <button id="aiToggleSetupBtn" class="px-3 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-line text-xs font-semibold text-zinc-100 flex items-center gap-1.5 transition">
+            <i data-lucide="sliders" class="w-3.5 h-3.5"></i>
+            <span>Setup &amp; Train</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Collapsible Setup & "Train Your Coach" Panel -->
+      <div id="aiSetupPanel" class="rounded-2xl bg-panel border border-line p-4 sm:p-5 space-y-4">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm font-bold text-white">Coach Setup, API Key &amp; Training</h3>
+            <p class="text-[11px] text-zinc-400">Your key stays only in this phone's browser storage. Get a free key at <a href="https://aistudio.google.com/" target="_blank" rel="noopener noreferrer" class="text-red-400 hover:text-red-300 underline">Google AI Studio</a>.</p>
+          </div>
+          <button id="aiSaveSetupBtn" class="px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-500 text-xs font-bold text-white shrink-0">Save</button>
+        </div>
+
+        <div class="grid sm:grid-cols-2 gap-3">
+          <label class="block space-y-1">
+            <span class="text-[11px] font-semibold text-zinc-300">Gemini API Key (Free Tier OK)</span>
+            <div class="flex gap-1.5">
+              <input id="aiApiKeyInput" type="password" autocomplete="off" placeholder="AIza..." class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-card border border-line text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-red-500" />
+              <button id="aiRevealKeyBtn" type="button" class="px-2.5 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-line text-xs text-zinc-300" title="Show/Hide">
+                <i data-lucide="eye" class="w-3.5 h-3.5"></i>
+              </button>
+              <button id="aiTestKeyBtn" type="button" class="px-2.5 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-line text-xs font-semibold text-zinc-200 whitespace-nowrap">Test</button>
+            </div>
+          </label>
+
+          <label class="block space-y-1">
+            <span class="text-[11px] font-semibold text-zinc-300">Model (Free-Tier Eligible)</span>
+            <div class="flex gap-1.5">
+              <select id="aiModelSelect" class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-card border border-line text-xs text-white focus:outline-none focus:border-red-500">
+                <option value="gemini-3.8-flash">gemini-3.8-flash (Recommended)</option>
+                <option value="gemini-4-hydrogen">gemini-4-hydrogen</option>
+                <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite</option>
+                <option value="gemini-2.5-flash">gemini-2.5-flash</option>
+                <option value="custom">Custom model ID…</option>
+              </select>
+              <input id="aiCustomModelInput" type="text" placeholder="model-id" class="hidden flex-1 min-w-0 px-3 py-2 rounded-xl bg-card border border-line text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-red-500" />
+            </div>
+          </label>
+        </div>
+
+        <div class="grid sm:grid-cols-2 gap-3 items-center">
+          <label class="block space-y-1">
+            <span class="text-[11px] font-semibold text-zinc-300">Coach Persona</span>
+            <select id="aiPersonaSelect" class="w-full px-3 py-2 rounded-xl bg-card border border-line text-xs text-white focus:outline-none focus:border-red-500">
+              <option value="crowder">Debate-Host Tough Love (Crowder-Inspired)</option>
+              <option value="direct">Direct &amp; Blunt Strength Coach</option>
+              <option value="balanced">Supportive &amp; Analytical</option>
+            </select>
+          </label>
+
+          <label class="flex items-center gap-2.5 pt-4 cursor-pointer select-none">
+            <input id="aiAutoSyncToggle" type="checkbox" class="w-4 h-4 accent-red-600 rounded" />
+            <span class="text-xs text-zinc-200 font-semibold">Auto-sync queued logs when back online</span>
+          </label>
+        </div>
+
+        <label class="block space-y-1">
+          <span class="text-[11px] font-semibold text-zinc-300">Train Your Coach (Style, Injuries, Equipment, Rules)</span>
+          <textarea id="aiTrainingNotes" rows="4" class="w-full px-3 py-2 rounded-xl bg-card border border-line text-xs text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-red-500 leading-relaxed" placeholder="e.g., Call me out if I skip protein or upper body. Bad left shoulder so swap flat press if it flares up. Home gym with barbell, rack, dumbbells."></textarea>
+        </label>
+
+        <label class="block space-y-1">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-semibold text-zinc-300">Rolling Coach Memory</span>
+            <button id="aiClearMemoryBtn" type="button" class="text-[10px] text-zinc-400 hover:text-red-400">Clear memory</button>
+          </div>
+          <textarea id="aiMemoryNotes" rows="2" class="w-full px-3 py-2 rounded-xl bg-card border border-line text-xs text-zinc-300 placeholder-zinc-500 focus:outline-none focus:border-red-500" placeholder="Key takeaways saved from past check-ins…"></textarea>
+        </label>
+      </div>
+
+      <!-- Offline Pending Queue Card -->
+      <div id="aiQueueCard" class="hidden rounded-2xl bg-card border border-red-600/35 p-3.5 space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <h3 class="text-xs font-bold text-red-400 flex items-center gap-1.5">
+            <i data-lucide="clock" class="w-3.5 h-3.5"></i>
+            <span id="aiQueueTitle">Pending Offline Updates</span>
+          </h3>
+          <button id="aiClearQueueBtn" type="button" class="text-[10px] text-zinc-400 hover:text-white">Clear queue</button>
+        </div>
+        <ul id="aiQueueList" class="text-[11px] text-zinc-300 space-y-1 max-h-32 overflow-y-auto pr-1"></ul>
+      </div>
+
+      <!-- Quick Prompt Chips -->
+      <div class="flex flex-wrap gap-2">
+        <button data-aiprompt="Roast my week so far based on my actual logs and tell me what excuse I need to kill right now." class="ai-chip px-3 py-1.5 rounded-full bg-panel hover:bg-zinc-800 border border-line text-[11px] font-semibold text-zinc-200 transition">Roast my week</button>
+        <button data-aiprompt="Prep me for my next unfinished workout in the current week. What are the target lifts, RPEs, and focus?" class="ai-chip px-3 py-1.5 rounded-full bg-panel hover:bg-zinc-800 border border-line text-[11px] font-semibold text-zinc-200 transition">Prep next workout</button>
+        <button data-aiprompt="Audit my calories, protein, fiber, and water for today against my target. Don't sugarcoat it." class="ai-chip px-3 py-1.5 rounded-full bg-panel hover:bg-zinc-800 border border-line text-[11px] font-semibold text-zinc-200 transition">Audit today's macros</button>
+        <button data-aiprompt="Give me a quick evidence-based check on my fatigue, RPEs, and whether I should push or hold weights next session." class="ai-chip px-3 py-1.5 rounded-full bg-panel hover:bg-zinc-800 border border-line text-[11px] font-semibold text-zinc-200 transition">Check fatigue &amp; RPE</button>
+      </div>
+
+      <!-- Chat Feed -->
+      <div class="rounded-2xl bg-panel border border-line flex flex-col overflow-hidden">
+        <div class="px-4 py-2.5 border-b border-line flex items-center justify-between">
+          <span class="text-[11px] font-bold text-zinc-300 uppercase tracking-wider">Coach Thread</span>
+          <button id="aiClearChatBtn" type="button" class="text-[10px] text-zinc-400 hover:text-red-400">Clear chat</button>
+        </div>
+        <div id="aiChatFeed" class="p-4 space-y-3 max-h-[52vh] min-h-[260px] overflow-y-auto"></div>
+        <form id="aiChatForm" class="p-3 border-t border-line bg-card/60 flex gap-2 items-end">
+          <textarea id="aiChatInput" rows="1" placeholder="Tell your coach how the session went, log an excuse, or ask a question…" class="flex-1 min-w-0 px-3.5 py-2.5 rounded-xl bg-panel border border-line text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-red-500 resize-none max-h-28"></textarea>
+          <button id="aiSendBtn" type="submit" class="px-4 py-2.5 rounded-xl bg-red-600 hover:bg-red-500 text-xs font-bold text-white shrink-0 flex items-center gap-1.5 transition">
+            <i data-lucide="send" class="w-3.5 h-3.5"></i>
+            <span>Send</span>
+          </button>
+        </form>
+      </div>
+    </section>
+
   </main>
 
   <!-- Mobile Bottom Navigation -->
-  <nav class="md:hidden fixed bottom-0 left-0 right-0 z-30 glass-bar border-t border-line grid grid-cols-5 py-1.5 px-1" aria-label="Mobile navigation">
-    <button data-tab="dashboard" class="mnav-btn flex flex-col items-center gap-0.5 py-1 text-[10px] font-semibold"><i data-lucide="layout-dashboard" class="w-5 h-5"></i><span>Coach</span></button>
-    <button data-tab="workout" class="mnav-btn flex flex-col items-center gap-0.5 py-1 text-[10px] font-semibold"><i data-lucide="dumbbell" class="w-5 h-5"></i><span>Train</span></button>
-    <button data-tab="nutrition" class="mnav-btn flex flex-col items-center gap-0.5 py-1 text-[10px] font-semibold"><i data-lucide="utensils" class="w-5 h-5"></i><span>Fuel</span></button>
-    <button data-tab="progress" class="mnav-btn flex flex-col items-center gap-0.5 py-1 text-[10px] font-semibold"><i data-lucide="trending-up" class="w-5 h-5"></i><span>Progress</span></button>
-    <button data-tab="tools" class="mnav-btn flex flex-col items-center gap-0.5 py-1 text-[10px] font-semibold"><i data-lucide="calculator" class="w-5 h-5"></i><span>Tools</span></button>
+  <nav class="md:hidden fixed bottom-0 left-0 right-0 z-30 glass-bar border-t border-line grid grid-cols-6 py-1.5 px-0.5" aria-label="Mobile navigation">
+    <button data-tab="dashboard" class="mnav-btn flex flex-col items-center gap-0.5 py-1 text-[10px] font-semibold"><i data-lucide="layout-dashboard" class="w-4 h-4"></i><span>Coach</span></button>
+    <button data-tab="workout" class="mnav-btn flex flex-col items-center gap-0.5 py-1 text-[10px] font-semibold"><i data-lucide="dumbbell" class="w-4 h-4"></i><span>Train</span></button>
+    <button data-tab="nutrition" class="mnav-btn flex flex-col items-center gap-0.5 py-1 text-[10px] font-semibold"><i data-lucide="utensils" class="w-4 h-4"></i><span>Fuel</span></button>
+    <button data-tab="progress" class="mnav-btn flex flex-col items-center gap-0.5 py-1 text-[10px] font-semibold"><i data-lucide="trending-up" class="w-4 h-4"></i><span>Stats</span></button>
+    <button data-tab="aicoach" class="mnav-btn relative flex flex-col items-center gap-0.5 py-1 text-[10px] font-semibold"><i data-lucide="message-square" class="w-4 h-4"></i><span>AI</span><span id="aiMobBadge" class="hidden absolute top-0.5 right-2.5 w-2 h-2 rounded-full bg-red-500"></span></button>
+    <button data-tab="tools" class="mnav-btn flex flex-col items-center gap-0.5 py-1 text-[10px] font-semibold"><i data-lucide="calculator" class="w-4 h-4"></i><span>Tools</span></button>
   </nav>
 
   <!-- In-Page Modal (Reset Confirmation / Exercise Swap) -->
@@ -870,7 +1008,19 @@
         meals: {},           // key: "YYYY-MM-DD" -> [{id, name, slot, cal, pro, carb, fat, fiber, sat}]
         water: {},           // key: "YYYY-MM-DD" -> number of 8oz cups
         suppChecks: {},      // key: "YYYY-MM-DD" -> {creatine: bool, ...}
-        weights: []          // [{date, weightLb, waistIn, note}]
+        weights: [],         // [{date, weightLb, waistIn, note}]
+        ai: {
+          apiKey: '',
+          model: 'gemini-3.8-flash',
+          customModel: '',
+          persona: 'crowder',
+          autoSync: true,
+          trainingNotes: 'Be loud, witty, sharp, and allergic to excuses—like a "Change My Mind" debate-host gym coach. Call out skipped lifts, under-eating protein, and sandbagging RPEs with punchy sarcasm, then back it up with real Powerbuilding II strength and nutrition advice. Keep it strictly about lifting, diet, and accountability (no hate, slurs, or politics).',
+          memory: '',
+          lastSyncAt: '',
+          messages: [],
+          queue: []
+        }
       };
     }
 
@@ -879,8 +1029,10 @@
         const raw = localStorage.getItem(STORE_KEY);
         if (!raw) return defaultState();
         const parsed = JSON.parse(raw);
-        return Object.assign(defaultState(), parsed, {
-          profile: Object.assign(defaultState().profile, parsed.profile || {})
+        const def = defaultState();
+        return Object.assign(def, parsed, {
+          profile: Object.assign(def.profile, parsed.profile || {}),
+          ai: Object.assign(def.ai, parsed.ai || {})
         });
       } catch (e) {
         return defaultState();
@@ -889,6 +1041,9 @@
 
     let state = loadState();
     if (!state.completedDays) state.completedDays = {};
+    if (!state.ai) state.ai = defaultState().ai;
+    if (!Array.isArray(state.ai.messages)) state.ai.messages = [];
+    if (!Array.isArray(state.ai.queue)) state.ai.queue = [];
     if (!state.seededW1Done) {
       state.completedDays['w1-d1'] = true;
       state.completedDays['w1-d3'] = true;
@@ -1056,7 +1211,9 @@
       if (state.activeTab === 'workout') renderWorkout();
       if (state.activeTab === 'nutrition') renderNutrition();
       if (state.activeTab === 'progress') renderProgress();
+      if (state.activeTab === 'aicoach') renderAiCoach();
       if (state.activeTab === 'tools') renderTools();
+      updateAiBadges();
       if (window.lucide) lucide.createIcons();
     }
 
@@ -1354,6 +1511,7 @@
         cBtn.onclick = () => {
           if (!state.completedDays) state.completedDays = {};
           state.completedDays[compKey] = !state.completedDays[compKey];
+          enqueueAiEvent('workout', `Week ${state.currentWeek} ${compKey.endsWith('-gpp') ? 'GPP / Cardio & Arms' : 'Day ' + compKey.split('-d')[1]} marked ${state.completedDays[compKey] ? 'COMPLETE' : 'incomplete'}`);
           saveState(); renderWorkout();
           toast(state.completedDays[compKey] ? 'Session marked complete!' : 'Marked incomplete');
         };
@@ -1421,6 +1579,7 @@
       if (!state.workoutLogs[key]) state.workoutLogs[key] = [{ weightLb: '', reps: '', rpe: 7 }, { weightLb: '', reps: '', rpe: 8 }, { weightLb: '', reps: '', rpe: 8 }];
       const last = state.workoutLogs[key][state.workoutLogs[key].length - 1] || { weightLb: '', reps: '', rpe: 8 };
       state.workoutLogs[key].push({ weightLb: last.weightLb, reps: last.reps, rpe: last.rpe });
+      enqueueAiEvent('sets', `Added set on ${key}`, true);
       saveState();
       renderWorkout();
       if (window.lucide) lucide.createIcons();
@@ -1575,6 +1734,7 @@
       const d = state.nutritionDate || TODAY;
       if (!state.meals[d]) state.meals[d] = [];
       state.meals[d].push({ id: 'm_' + Date.now() + Math.random().toString(36).slice(2, 6), slot: 'Snack', ...f });
+      enqueueAiEvent('meal', `Logged meal: ${f.name} (${f.cal} kcal, ${f.pro}g P)`);
       saveState(); renderNutrition(); toast(`Added ${f.name}`);
       if (window.lucide) lucide.createIcons();
     };
@@ -1864,6 +2024,7 @@
       if (wLb <= 0) return;
       state.weights = state.weights.filter(x => x.date !== TODAY);
       state.weights.push({ date: TODAY, weightLb: wLb, waistIn, note: '' });
+      enqueueAiEvent('weighin', `Logged weigh-in: ${fmtWeight(wLb)}${waistIn ? `, waist ${waistIn} in` : ''} (${TODAY})`);
       state.profile.weightLb = wLb;
       if (waistIn) state.profile.waistIn = waistIn;
       saveState();
@@ -1890,6 +2051,7 @@
       const d = state.nutritionDate || TODAY;
       if (!state.meals[d]) state.meals[d] = [];
       state.meals[d].push({ id: 'm_' + Date.now(), name, slot, cal, pro, carb, fat, fiber, sat });
+      enqueueAiEvent('meal', `Logged meal: ${name} (${slot} — ${cal} kcal, ${pro}g P)`);
       saveState(); e.target.reset(); renderNutrition(); toast(`Logged ${name}`);
       if (window.lucide) lucide.createIcons();
     });
@@ -1926,6 +2088,7 @@
       if (wLb <= 0) return;
       state.weights = state.weights.filter(x => x.date !== date);
       state.weights.push({ date, weightLb: wLb, waistIn, note });
+      enqueueAiEvent('weighin', `Logged weigh-in: ${fmtWeight(wLb)}${waistIn ? `, waist ${waistIn} in` : ''} (${date})${note ? ' — ' + note : ''}`);
       saveState(); e.target.reset(); renderProgress(); toast('Weigh-in saved!');
       if (window.lucide) lucide.createIcons();
     });
@@ -2030,6 +2193,7 @@
       const slot = document.getElementById('foodSearchSlot')?.value || 'Snack';
       const d = state.nutritionDate || TODAY;
       if (!state.meals[d]) state.meals[d] = [];
+      enqueueAiEvent('meal', `Logged food: ${name} (${slot} — ${cal} kcal, ${pro}g P)`);
       state.meals[d].push({
         id: 'm_' + Date.now() + Math.random().toString(36).slice(2, 6),
         name: mult === 1 ? f.name : `${f.name} (${mult}×)`,
@@ -2193,6 +2357,461 @@
     });
     document.getElementById('exportWeekIcsBtn').addEventListener('click', () => downloadIcs(true));
     document.getElementById('exportAllIcsBtn').addEventListener('click', () => downloadIcs(false));
+
+
+    // =========================================================================
+    // AI COACH (OFFLINE QUEUE + AUTO-SYNC + GEMINI API + TRAINABLE PERSONA)
+    // =========================================================================
+    let aiSyncInFlight = false;
+    let aiSetupOpen = null;
+
+    function escHtml(s) {
+      return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function fmtSimpleMarkdown(text) {
+      let s = escHtml(text);
+      s = s.replace(/\*\*(.+?)\*\*/g, '<strong class="text-white">$1</strong>');
+      s = s.replace(/\*(.+?)\*/g, '<em>$1</em>');
+      s = s.replace(/`([^`]+)`/g, '<code class="px-1 py-0.5 rounded bg-zinc-800 text-red-300 text-[11px]">$1</code>');
+      s = s.replace(/\n/g, '<br>');
+      return s;
+    }
+
+    function getActiveAiModel() {
+      const m = (state.ai && state.ai.model) || 'gemini-3.8-flash';
+      if (m === 'custom') return (state.ai.customModel || '').trim() || 'gemini-3.8-flash';
+      return m;
+    }
+
+    function updateAiBadges() {
+      const pending = (state.ai && state.ai.queue) ? state.ai.queue.length : 0;
+      const nb = document.getElementById('aiNavBadge');
+      const mb = document.getElementById('aiMobBadge');
+      if (nb) {
+        nb.textContent = pending > 9 ? '9+' : String(pending);
+        nb.classList.toggle('hidden', pending === 0);
+      }
+      if (mb) mb.classList.toggle('hidden', pending === 0);
+
+      const pill = document.getElementById('aiStatusPill');
+      const dot = document.getElementById('aiStatusDot');
+      const txt = document.getElementById('aiStatusText');
+      const sub = document.getElementById('aiSubStatus');
+      if (!pill || !dot || !txt || !sub) return;
+
+      const online = navigator.onLine;
+      const hasKey = !!(state.ai && state.ai.apiKey && state.ai.apiKey.trim());
+      if (aiSyncInFlight) {
+        dot.className = 'w-2 h-2 rounded-full bg-amber-400 animate-pulse';
+        txt.textContent = 'Syncing…';
+        sub.textContent = 'Sending queued logs to your AI Coach…';
+      } else if (!online) {
+        dot.className = 'w-2 h-2 rounded-full bg-amber-500';
+        txt.textContent = pending ? `Offline • ${pending} queued` : 'Offline';
+        sub.textContent = 'Keep logging normally—updates will auto-sync when signal returns.';
+      } else if (!hasKey) {
+        dot.className = 'w-2 h-2 rounded-full bg-zinc-400';
+        txt.textContent = pending ? `Key needed • ${pending} queued` : 'Needs API key';
+        sub.textContent = 'Paste a free Gemini API key in Setup & Train to go live.';
+      } else if (pending > 0) {
+        dot.className = 'w-2 h-2 rounded-full bg-red-500 animate-pulse';
+        txt.textContent = `Online • ${pending} pending`;
+        sub.textContent = 'Tap Sync & Coach Me to upload pending updates.';
+      } else {
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-500';
+        txt.textContent = 'Online • Synced';
+        sub.textContent = state.ai.lastSyncAt
+          ? `Last coached: ${new Date(state.ai.lastSyncAt).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })} • Model: ${getActiveAiModel()}`
+          : `Ready • Model: ${getActiveAiModel()}`;
+      }
+    }
+
+    function enqueueAiEvent(type, summary, dedupeByType) {
+      if (!state.ai) state.ai = defaultState().ai;
+      if (!Array.isArray(state.ai.queue)) state.ai.queue = [];
+      const ts = new Date().toISOString();
+      if (dedupeByType) {
+        const existing = state.ai.queue.find(q => q.type === type && q.summary === summary);
+        if (existing) { existing.ts = ts; saveState(); updateAiBadges(); return; }
+      }
+      state.ai.queue.push({ id: 'q_' + Date.now() + Math.random().toString(36).slice(2, 5), type, summary, ts });
+      if (state.ai.queue.length > 40) state.ai.queue = state.ai.queue.slice(-40);
+      saveState();
+      updateAiBadges();
+      if (state.activeTab === 'aicoach') renderAiQueue();
+    }
+
+    function buildLiveCoachSnapshot() {
+      const wk = PROGRAM_WEEKS[state.currentWeek - 1];
+      const completed = [];
+      const remaining = [];
+      wk.days.forEach(d => {
+        const done = !!(state.completedDays && state.completedDays[`w${wk.week}-d${d.day}`]);
+        (done ? completed : remaining).push(`Day ${d.day} (${d.label})`);
+      });
+      const gppDone = !!(state.completedDays && state.completedDays[`w${wk.week}-gpp`]);
+      (gppDone ? completed : remaining).push('GPP / Cardio & Arms');
+
+      // Recent logged sets summary for current week
+      const loggedLines = [];
+      wk.days.forEach(d => {
+        (d.exercises || []).forEach(ex => {
+          const key = `w${wk.week}-d${d.day}-s${ex.slot}`;
+          const rows = (state.workoutLogs && state.workoutLogs[key]) || [];
+          const valid = rows.filter(r => r.weightLb > 0 && r.reps > 0);
+          if (valid.length) {
+            const name = (state.customNames && state.customNames[key]) || ex.name;
+            const summary = valid.map(r => `${fmtWeight(r.weightLb)} x${r.reps} @RPE ${r.rpe}`).join(', ');
+            loggedLines.push(`D${d.day} ${name}: ${summary}`);
+          }
+        });
+      });
+
+      const meals = (state.meals && state.meals[TODAY]) || [];
+      const mealTotals = meals.reduce((a, m) => ({
+        cal: a.cal + (Number(m.cal) || 0),
+        pro: a.pro + (Number(m.pro) || 0),
+        carb: a.carb + (Number(m.carb) || 0),
+        fat: a.fat + (Number(m.fat) || 0),
+        fiber: a.fiber + (Number(m.fiber) || 0)
+      }), { cal: 0, pro: 0, carb: 0, fat: 0, fiber: 0 });
+      const mt = getMacroTargets();
+      const targets = { cal: mt.targetCal, pro: mt.proG, carb: mt.carbG, fat: mt.fatG };
+      const waterCups = (state.water && state.water[TODAY]) || 0;
+      const latestW = state.weights && state.weights.length ? state.weights[state.weights.length - 1] : null;
+      const latestWText = latestW ? `${fmtWeight(latestW.weightLb)}${latestW.waistIn ? `, waist ${latestW.waistIn} in` : ''} (${latestW.date})` : fmtWeight(state.profile.weightLb) + ' (profile baseline)';
+
+      return [
+        `DATE: ${TODAY}`,
+        `PROGRAM: Barbell Medicine Powerbuilding II (4-Day Non-Comp, Gen 2) — Block ${wk.block}, Week ${wk.week} of 16 (${wk.title})`,
+        `WEEK ${wk.week} COMPLETED: ${completed.length ? completed.join(', ') : 'None yet'}`,
+        `WEEK ${wk.week} REMAINING: ${remaining.length ? remaining.join(', ') : 'All done!'}`,
+        `LOGGED SETS THIS WEEK: ${loggedLines.length ? loggedLines.join(' | ') : 'No exact weights/reps entered yet'}`,
+        `TODAY NUTRITION: ${Math.round(mealTotals.cal)}/${Math.round(targets.cal)} kcal | ${Math.round(mealTotals.pro)}/${Math.round(targets.pro)}g P | ${Math.round(mealTotals.carb)}/${Math.round(targets.carb)}g C | ${Math.round(mealTotals.fat)}/${Math.round(targets.fat)}g F | Fiber ${Math.round(mealTotals.fiber)}g | Water ${waterCups} cups (8oz)`,
+        `LATEST WEIGHT: ${latestWText}`,
+        `PROFILE: ${state.profile.sex}, age ${state.profile.age}, goal=${state.profile.goal}, unit=${state.unit}`
+      ].join('\n');
+    }
+
+    function buildSystemPrompt() {
+      const personaMap = {
+        crowder: `PERSONA: High-energy, sarcastic, debate-host tough-love fitness coach inspired by Steven Crowder ("Change My Mind" skepticism toward excuses). Call out sandbagging, skipped sessions, low protein, and excuses with sharp humor, punchy rhetorical questions, and zero coddling—like you've got a folding table at the gym and a mug waiting for someone to defend skipping Upper Body. ALWAYS back up the banter with accurate, evidence-based Powerbuilding II strength and nutrition coaching. Keep it strictly about training, diet, recovery, and accountability—never politics, slurs, hate, or personal attacks.`,
+        direct: `PERSONA: Blunt, no-nonsense strength coach. Short sentences, direct feedback, zero fluff, high accountability, evidence-based Powerbuilding II coaching.`,
+        balanced: `PERSONA: Calm, supportive, analytical strength & nutrition coach grounded in Barbell Medicine Powerbuilding II principles.`
+      };
+      const persona = personaMap[state.ai.persona] || personaMap.crowder;
+      const custom = (state.ai.trainingNotes || '').trim();
+      const mem = (state.ai.memory || '').trim();
+      return [
+        persona,
+        `DOMAIN PLAYBOOK: You coach Barbell Medicine Powerbuilding II (4-Day Non-Comp, 16 weeks). Use RPE-based autoregulation (e1RM, target RPE, fatigue management), progressive overload, adequate protein (1.6-2.2 g/kg), fiber (30-35g), hydration, and practical consistency. Never invent weights the user hasn't logged—if they completed a day without entering numbers, tell them plainly to log numbers next time.`,
+        custom ? `USER TRAINING INSTRUCTIONS:\n${custom}` : '',
+        mem ? `ROLLING COACH MEMORY:\n${mem}` : '',
+        `RESPONSE STYLE: Keep replies punchy, scannable, and mobile-friendly (under ~180 words unless asked for detail). Give 1 concrete action item for their next workout or meal.`
+      ].filter(Boolean).join('\n\n');
+    }
+
+    async function callGeminiCoach(userContent) {
+      const apiKey = (state.ai.apiKey || '').trim();
+      if (!apiKey) throw new Error('NO_KEY');
+      if (!navigator.onLine) throw new Error('OFFLINE');
+
+      const model = getActiveAiModel();
+      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+
+      // Include recent history (last 8 non-system turns)
+      const recent = (state.ai.messages || [])
+        .filter(m => m.role === 'user' || m.role === 'coach')
+        .slice(-8)
+        .map(m => ({
+          role: m.role === 'coach' ? 'model' : 'user',
+          parts: [{ text: m.text }]
+        }));
+
+      const snapshot = buildLiveCoachSnapshot();
+      const contents = [
+        ...recent,
+        {
+          role: 'user',
+          parts: [{ text: `[LIVE APP SNAPSHOT]\n${snapshot}\n\n[USER / SYNC UPDATE]\n${userContent}` }]
+        }
+      ];
+
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: buildSystemPrompt() }] },
+          contents,
+          generationConfig: { temperature: 0.85, maxOutputTokens: 700 }
+        })
+      });
+
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        const msg = (data && data.error && data.error.message) ? data.error.message : `HTTP ${res.status}`;
+        throw new Error(msg);
+      }
+      const reply = (((data.candidates || [])[0] || {}).content || {}).parts;
+      const text = Array.isArray(reply) ? reply.map(p => p.text || '').join('').trim() : '';
+      if (!text) throw new Error('Empty response from Gemini API.');
+      return text;
+    }
+
+    function renderAiQueue() {
+      const card = document.getElementById('aiQueueCard');
+      const list = document.getElementById('aiQueueList');
+      const title = document.getElementById('aiQueueTitle');
+      if (!card || !list || !title) return;
+      const q = state.ai.queue || [];
+      card.classList.toggle('hidden', q.length === 0);
+      title.textContent = `Pending Offline Updates (${q.length})`;
+      list.innerHTML = q.map(item => `
+        <li class="flex items-start gap-2">
+          <span class="px-1.5 py-0.5 rounded bg-zinc-800 text-[9px] uppercase font-bold text-zinc-300 shrink-0">${escHtml(item.type)}</span>
+          <span class="flex-1">${escHtml(item.summary)}</span>
+        </li>
+      `).join('');
+    }
+
+    function renderAiChat() {
+      const feed = document.getElementById('aiChatFeed');
+      if (!feed) return;
+      const msgs = state.ai.messages || [];
+      if (!msgs.length) {
+        feed.innerHTML = `
+          <div class="rounded-xl bg-card border border-line p-3.5 text-xs text-zinc-300 space-y-1.5">
+            <p class="font-bold text-white">Table's set up. Excuses are invalid. Change my mind.</p>
+            <p class="text-zinc-400">Paste your free Gemini API key in <strong class="text-zinc-200">Setup &amp; Train</strong> above, then tap <strong class="text-zinc-200">Roast my week</strong> or send a message. Anything you log offline queues automatically and syncs when you're back online.</p>
+          </div>
+        `;
+        return;
+      }
+      feed.innerHTML = msgs.map(m => {
+        if (m.role === 'user') {
+          return `
+            <div class="flex justify-end">
+              <div class="max-w-[85%] rounded-2xl rounded-tr-sm bg-red-600/20 border border-red-600/35 px-3.5 py-2.5 text-xs text-zinc-100 space-y-1">
+                <div>${fmtSimpleMarkdown(m.text)}</div>
+                ${m.queued ? '<div class="text-[10px] text-amber-300 font-semibold">Queued — will send when online</div>' : ''}
+              </div>
+            </div>
+          `;
+        }
+        if (m.role === 'system') {
+          return `<div class="text-center text-[10px] text-zinc-400 px-2">${escHtml(m.text)}</div>`;
+        }
+        return `
+          <div class="flex justify-start">
+            <div class="max-w-[90%] rounded-2xl rounded-tl-sm bg-card border border-line px-3.5 py-2.5 text-xs text-zinc-200 leading-relaxed space-y-1">
+              <div class="text-[10px] font-bold uppercase tracking-wider text-red-400">PB II Coach</div>
+              <div>${fmtSimpleMarkdown(m.text)}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+      feed.scrollTop = feed.scrollHeight;
+    }
+
+    function renderAiCoach() {
+      // Auto-open setup panel the first time if no API key is configured
+      if (aiSetupOpen === null) aiSetupOpen = !(state.ai.apiKey && state.ai.apiKey.trim());
+      document.getElementById('aiSetupPanel').classList.toggle('hidden', !aiSetupOpen);
+
+      document.getElementById('aiApiKeyInput').value = state.ai.apiKey || '';
+      const modelSel = document.getElementById('aiModelSelect');
+      const customInput = document.getElementById('aiCustomModelInput');
+      const knownModels = ['gemini-3.8-flash', 'gemini-4-hydrogen', 'gemini-3.5-flash-lite', 'gemini-2.5-flash'];
+      if (knownModels.includes(state.ai.model)) {
+        modelSel.value = state.ai.model;
+        customInput.classList.add('hidden');
+      } else {
+        modelSel.value = 'custom';
+        customInput.classList.remove('hidden');
+        customInput.value = state.ai.customModel || state.ai.model || '';
+      }
+      document.getElementById('aiPersonaSelect').value = state.ai.persona || 'crowder';
+      document.getElementById('aiAutoSyncToggle').checked = state.ai.autoSync !== false;
+      document.getElementById('aiTrainingNotes').value = state.ai.trainingNotes || '';
+      document.getElementById('aiMemoryNotes').value = state.ai.memory || '';
+
+      updateAiBadges();
+      renderAiQueue();
+      renderAiChat();
+    }
+
+    function saveAiSetupFromUI() {
+      state.ai.apiKey = document.getElementById('aiApiKeyInput').value.trim();
+      const selVal = document.getElementById('aiModelSelect').value;
+      state.ai.model = selVal;
+      state.ai.customModel = document.getElementById('aiCustomModelInput').value.trim();
+      state.ai.persona = document.getElementById('aiPersonaSelect').value;
+      state.ai.autoSync = document.getElementById('aiAutoSyncToggle').checked;
+      state.ai.trainingNotes = document.getElementById('aiTrainingNotes').value.trim();
+      state.ai.memory = document.getElementById('aiMemoryNotes').value.trim();
+      saveState();
+      updateAiBadges();
+    }
+
+    async function syncAiQueue(manualUserMessage) {
+      if (aiSyncInFlight) return;
+      if (!navigator.onLine) {
+        if (manualUserMessage) {
+          state.ai.messages.push({ id: 'u_' + Date.now(), role: 'user', text: manualUserMessage, ts: new Date().toISOString(), queued: true });
+          enqueueAiEvent('chat', manualUserMessage);
+          saveState();
+          renderAiChat();
+        }
+        toast('Offline — saved to queue. Will sync when online.');
+        updateAiBadges();
+        return;
+      }
+      if (!state.ai.apiKey || !state.ai.apiKey.trim()) {
+        if (manualUserMessage) {
+          state.ai.messages.push({ id: 'u_' + Date.now(), role: 'user', text: manualUserMessage, ts: new Date().toISOString(), queued: true });
+          enqueueAiEvent('chat', manualUserMessage);
+          saveState();
+          renderAiChat();
+        }
+        aiSetupOpen = true;
+        renderAiCoach();
+        toast('Add your free Gemini API key in Setup & Train first.');
+        return;
+      }
+
+      const pending = [...(state.ai.queue || [])];
+      if (!manualUserMessage && pending.length === 0) {
+        // Still allow a manual "Sync & Coach Me" check-in
+        manualUserMessage = 'Review my latest PB II snapshot and give me a sharp coaching check-in for what to do next.';
+      }
+
+      if (manualUserMessage) {
+        // Avoid duplicating if the last message was already the exact queued chat text
+        const last = state.ai.messages[state.ai.messages.length - 1];
+        if (!(last && last.role === 'user' && last.queued && last.text === manualUserMessage)) {
+          state.ai.messages.push({ id: 'u_' + Date.now(), role: 'user', text: manualUserMessage, ts: new Date().toISOString(), queued: false });
+        }
+      }
+
+      const promptParts = [];
+      if (pending.length) {
+        promptParts.push('PENDING OFFLINE LOGS JUST SYNCED:\n' + pending.map(q => `- [${q.type}] ${q.summary}`).join('\n'));
+      }
+      if (manualUserMessage) {
+        promptParts.push(manualUserMessage);
+      }
+
+      aiSyncInFlight = true;
+      updateAiBadges();
+      renderAiChat();
+
+      try {
+        const reply = await callGeminiCoach(promptParts.join('\n\n'));
+        // Clear queued flags & queue upon success
+        state.ai.messages.forEach(m => { if (m.queued) m.queued = false; });
+        state.ai.queue = [];
+        state.ai.lastSyncAt = new Date().toISOString();
+        state.ai.messages.push({ id: 'c_' + Date.now(), role: 'coach', text: reply, ts: state.ai.lastSyncAt });
+        if (state.ai.messages.length > 60) state.ai.messages = state.ai.messages.slice(-60);
+        saveState();
+        toast('AI Coach synced!');
+      } catch (err) {
+        state.ai.messages.push({ id: 's_' + Date.now(), role: 'system', text: `Sync error: ${err.message}`, ts: new Date().toISOString() });
+        saveState();
+        toast('Coach sync failed — check API key or model.');
+      } finally {
+        aiSyncInFlight = false;
+        updateAiBadges();
+        renderAiQueue();
+        renderAiChat();
+        if (window.lucide) lucide.createIcons();
+      }
+    }
+
+    // Wire AI Coach UI listeners
+    document.getElementById('aiToggleSetupBtn').addEventListener('click', () => {
+      aiSetupOpen = !aiSetupOpen;
+      document.getElementById('aiSetupPanel').classList.toggle('hidden', !aiSetupOpen);
+    });
+    document.getElementById('aiModelSelect').addEventListener('change', (e) => {
+      document.getElementById('aiCustomModelInput').classList.toggle('hidden', e.target.value !== 'custom');
+    });
+    document.getElementById('aiRevealKeyBtn').addEventListener('click', () => {
+      const inp = document.getElementById('aiApiKeyInput');
+      inp.type = inp.type === 'password' ? 'text' : 'password';
+    });
+    document.getElementById('aiSaveSetupBtn').addEventListener('click', () => {
+      saveAiSetupFromUI();
+      toast('Coach settings saved!');
+    });
+    document.getElementById('aiTestKeyBtn').addEventListener('click', async () => {
+      saveAiSetupFromUI();
+      if (!state.ai.apiKey) return toast('Paste your Gemini API key first.');
+      try {
+        toast('Testing API key…');
+        const reply = await callGeminiCoach('Reply with one short, punchy gym one-liner confirming you are online and ready to coach.');
+        state.ai.messages.push({ id: 'c_' + Date.now(), role: 'coach', text: reply, ts: new Date().toISOString() });
+        state.ai.lastSyncAt = new Date().toISOString();
+        saveState();
+        aiSetupOpen = false;
+        renderAiCoach();
+        toast('API key verified!');
+      } catch (err) {
+        toast(`Key test failed: ${err.message}`);
+      }
+    });
+    document.getElementById('aiSyncBtn').addEventListener('click', () => {
+      saveAiSetupFromUI();
+      syncAiQueue('');
+    });
+    document.getElementById('aiClearQueueBtn').addEventListener('click', () => {
+      state.ai.queue = [];
+      saveState();
+      renderAiQueue();
+      updateAiBadges();
+      toast('Queue cleared');
+    });
+    document.getElementById('aiClearMemoryBtn').addEventListener('click', () => {
+      state.ai.memory = '';
+      document.getElementById('aiMemoryNotes').value = '';
+      saveState();
+      toast('Coach memory cleared');
+    });
+    document.getElementById('aiClearChatBtn').addEventListener('click', () => {
+      state.ai.messages = [];
+      saveState();
+      renderAiChat();
+    });
+    document.querySelectorAll('.ai-chip').forEach(btn => {
+      btn.addEventListener('click', () => {
+        saveAiSetupFromUI();
+        syncAiQueue(btn.dataset.aiprompt);
+      });
+    });
+    document.getElementById('aiChatForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const inp = document.getElementById('aiChatInput');
+      const text = inp.value.trim();
+      if (!text) return;
+      inp.value = '';
+      saveAiSetupFromUI();
+      syncAiQueue(text);
+    });
+
+    // Auto-sync when phone reconnects to internet
+    window.addEventListener('online', () => {
+      updateAiBadges();
+      if (state.ai && state.ai.autoSync && state.ai.apiKey && (state.ai.queue || []).length > 0) {
+        toast('Back online — auto-syncing queued logs…');
+        syncAiQueue('');
+      }
+    });
+    window.addEventListener('offline', () => {
+      updateAiBadges();
+      toast('Offline mode — logs will queue for sync.');
+    });
+
 
     // Boot
     initWeekSelect();
