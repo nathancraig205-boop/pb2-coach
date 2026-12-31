@@ -353,95 +353,154 @@
     </section>
 
     <!-- ==================== NUTRITION / DIETITIAN ==================== -->
-    <section id="tab-nutrition" class="tab-view hidden space-y-4">
-      <!-- Date & Target Header -->
-      <div class="rounded-2xl bg-panel border border-line p-4 space-y-4">
+        <section id="tab-nutrition" class="tab-view hidden space-y-4">
+      <!-- Hero Remaining Calories + Macro Dashboard (Food Scanner / MacroFactor aesthetic) -->
+      <div class="rounded-2xl bg-panel border border-line p-4 sm:p-5 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 class="text-lg font-extrabold text-white flex items-center gap-2"><i data-lucide="utensils" class="w-5 h-5 text-zinc-200"></i>Nutrition &amp; Pocket Dietitian</h2>
-            <p class="text-xs text-zinc-400">Mifflin-St. Jeor TDEE • Evidence-based macros, fiber &amp; meal timing</p>
+            <h2 class="text-lg font-extrabold text-white flex items-center gap-2">
+              <i data-lucide="utensils" class="w-5 h-5 text-red-500"></i>
+              <span>Nutrition &amp; Smart Diet Coach</span>
+            </h2>
+            <p class="text-[11px] text-zinc-400">Barbell Medicine principles • Adaptive TDEE • AI Meal Scanner</p>
           </div>
-          <input type="date" id="nutritionDate" class="bg-zinc-900 border border-line rounded-xl px-3 py-1.5 text-xs font-semibold text-white outline-none focus:border-zinc-700" />
+          <div class="flex items-center gap-2">
+            <input type="date" id="nutritionDate" class="bg-zinc-900 border border-line rounded-xl px-3 py-1.5 text-xs font-semibold text-white outline-none focus:border-red-500" />
+          </div>
         </div>
 
-        <!-- Daily Macro Progress -->
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-center">
-          <div class="space-y-3">
-            <div>
-              <div class="flex justify-between text-xs mb-1"><span class="font-bold text-white">Calories</span><span class="num text-zinc-300" id="nutCalText">0 / 2,400 kcal</span></div>
-              <div class="h-3 bg-zinc-800 rounded-full overflow-hidden"><div id="nutCalBar" class="h-full bg-zinc-200 transition-all duration-300" style="width:0%"></div></div>
+        <!-- Hero Calories Remaining + Donut -->
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
+          <div class="md:col-span-5 rounded-2xl bg-card border border-line p-4 text-center space-y-2">
+            <div class="text-[10px] font-bold uppercase tracking-widest text-zinc-400" id="nutHeroLabel">Calories Remaining</div>
+            <div class="text-4xl font-black text-white num leading-none" id="nutHeroRemaining">2,818</div>
+            <div class="text-[11px] text-zinc-400 num" id="nutHeroSub">0 eaten • 2,818 target</div>
+            <div class="h-2.5 bg-zinc-800 rounded-full overflow-hidden mt-2">
+              <div id="nutCalBar" class="h-full bg-red-500 transition-all duration-300" style="width:0%"></div>
             </div>
-            <div class="grid grid-cols-3 gap-2.5">
-              <div>
-                <div class="flex justify-between text-[11px] mb-1"><span class="font-semibold text-zinc-200">Protein</span><span class="num text-zinc-300" id="nutProText">0/150g</span></div>
-                <div class="h-2 bg-zinc-800 rounded-full overflow-hidden"><div id="nutProBar" class="h-full bg-zinc-300 transition-all" style="width:0%"></div></div>
-              </div>
-              <div>
-                <div class="flex justify-between text-[11px] mb-1"><span class="font-semibold text-zinc-100">Carbs</span><span class="num text-zinc-300" id="nutCarbText">0/250g</span></div>
-                <div class="h-2 bg-zinc-800 rounded-full overflow-hidden"><div id="nutCarbBar" class="h-full bg-red-500 transition-all" style="width:0%"></div></div>
-              </div>
-              <div>
-                <div class="flex justify-between text-[11px] mb-1"><span class="font-semibold text-red-400">Fat</span><span class="num text-zinc-300" id="nutFatText">0/70g</span></div>
-                <div class="h-2 bg-zinc-800 rounded-full overflow-hidden"><div id="nutFatBar" class="h-full bg-red-500 transition-all" style="width:0%"></div></div>
-              </div>
-            </div>
-            <div class="grid grid-cols-2 gap-2.5 text-xs pt-1">
-              <div class="px-3 py-2 rounded-xl bg-zinc-900/70 border border-line flex justify-between"><span class="text-zinc-400">Fiber (goal 30–35g)</span><span class="font-bold text-zinc-100 num" id="nutFiberText">0g</span></div>
-              <div class="px-3 py-2 rounded-xl bg-zinc-900/70 border border-line flex justify-between"><span class="text-zinc-400">Sat Fat (≤10% kcal)</span><span class="font-bold text-zinc-200 num" id="nutSatFatText">0g (0%)</span></div>
+            <div class="flex items-center justify-between text-[10px] text-zinc-400 pt-1">
+              <span id="nutCalText" class="num">0 / 2,818 kcal</span>
+              <span id="nutTdeeSourceBadge" class="px-2 py-0.5 rounded-full bg-zinc-800 border border-line font-semibold text-zinc-300">Mifflin Est.</span>
             </div>
           </div>
 
-          <!-- Macro Donut -->
-          <div class="relative h-44 flex items-center justify-center">
+          <div class="md:col-span-4 space-y-2.5">
+            <div>
+              <div class="flex justify-between text-xs mb-1"><span class="font-bold text-zinc-100">Protein</span><span class="num text-zinc-300" id="nutProText">0 / 138g</span></div>
+              <div class="h-2.5 bg-zinc-800 rounded-full overflow-hidden"><div id="nutProBar" class="h-full bg-zinc-100 transition-all duration-300" style="width:0%"></div></div>
+            </div>
+            <div>
+              <div class="flex justify-between text-xs mb-1"><span class="font-bold text-red-400">Carbs</span><span class="num text-zinc-300" id="nutCarbText">0 / 375g</span></div>
+              <div class="h-2.5 bg-zinc-800 rounded-full overflow-hidden"><div id="nutCarbBar" class="h-full bg-red-500 transition-all duration-300" style="width:0%"></div></div>
+            </div>
+            <div>
+              <div class="flex justify-between text-xs mb-1"><span class="font-bold text-zinc-400">Fat</span><span class="num text-zinc-300" id="nutFatText">0 / 85g</span></div>
+              <div class="h-2.5 bg-zinc-800 rounded-full overflow-hidden"><div id="nutFatBar" class="h-full bg-zinc-400 transition-all duration-300" style="width:0%"></div></div>
+            </div>
+            <div class="grid grid-cols-2 gap-2 text-[11px] pt-1">
+              <div class="px-2.5 py-2 rounded-xl bg-zinc-900/80 border border-line flex justify-between gap-1"><span class="text-zinc-400">Fiber</span><span class="font-bold text-zinc-100 num" id="nutFiberText">0/32g</span></div>
+              <div class="px-2.5 py-2 rounded-xl bg-zinc-900/80 border border-line flex justify-between gap-1"><span class="text-zinc-400">Sat Fat</span><span class="font-bold text-zinc-200 num" id="nutSatFatText">0g (0%)</span></div>
+            </div>
+          </div>
+
+          <div class="md:col-span-3 relative h-40 flex items-center justify-center">
             <canvas id="macroDonutChart"></canvas>
           </div>
         </div>
 
-        <!-- Dietitian Feedback Banner -->
-        <div id="dietitianFeedback" class="p-3 rounded-xl bg-zinc-700/10 border border-zinc-700/30 text-xs text-zinc-200 flex items-start gap-2">
-          <i data-lucide="stethoscope" class="w-4 h-4 shrink-0 mt-0.5 text-zinc-200"></i>
-          <span id="dietitianFeedbackText">Log your first meal or set your profile below to get tailored protein, fiber, and calorie guidance.</span>
+        <!-- MacroFactor-Style Smart Check-In & BBM Feedback -->
+        <div class="rounded-xl bg-zinc-900/80 border border-line p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div class="flex items-start gap-2 flex-1 min-w-[200px]">
+            <i data-lucide="activity" class="w-4 h-4 shrink-0 mt-0.5 text-red-400"></i>
+            <span id="dietitianFeedbackText" class="text-zinc-200 leading-relaxed">Calories first, protein second, sustainable habits always. Log 3+ days of food &amp; weight to unlock adaptive TDEE coaching.</span>
+          </div>
+          <span id="nutMpsSummary" class="px-2.5 py-1 rounded-full bg-zinc-800 border border-line text-[10px] font-bold text-zinc-200 shrink-0">MPS hits: 0/3+</span>
         </div>
       </div>
 
-      <!-- Log Meal + Quick Whole Foods -->
-      <div class="grid grid-cols-1 lg:grid-cols-5 gap-4">
-        <div class="lg:col-span-3 rounded-2xl bg-panel border border-line p-4 space-y-3">
-          <h3 class="text-sm font-bold text-white flex items-center gap-2"><i data-lucide="plus-circle" class="w-4 h-4 text-zinc-200"></i>Log Food / Meal</h3>
-          <form id="mealForm" class="space-y-2.5">
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-              <input type="text" id="mealName" required placeholder="Food or meal name" class="sm:col-span-2 bg-zinc-900 border border-line rounded-xl px-3 py-2 text-white outline-none focus:border-zinc-700" />
-              <select id="mealSlot" class="bg-zinc-900 border border-line rounded-xl px-3 py-2 text-white outline-none focus:border-zinc-700">
-                <option>Breakfast</option>
-                <option>Pre-Workout</option>
-                <option>Lunch</option>
-                <option>Post-Workout</option>
-                <option>Dinner</option>
-                <option>Snack</option>
-              </select>
-            </div>
-            <div class="grid grid-cols-3 sm:grid-cols-6 gap-2">
-              <div><label class="text-[10px] text-zinc-400">Calories</label><input type="number" id="mealCal" min="0" placeholder="kcal" class="w-full bg-zinc-900 border border-line rounded-lg px-2 py-1.5 text-white num" /></div>
-              <div><label class="text-[10px] text-zinc-200">Protein (g)</label><input type="number" id="mealPro" min="0" step="0.1" placeholder="g" class="w-full bg-zinc-900 border border-line rounded-lg px-2 py-1.5 text-white num" /></div>
-              <div><label class="text-[10px] text-zinc-100">Carbs (g)</label><input type="number" id="mealCarb" min="0" step="0.1" placeholder="g" class="w-full bg-zinc-900 border border-line rounded-lg px-2 py-1.5 text-white num" /></div>
-              <div><label class="text-[10px] text-red-400">Fat (g)</label><input type="number" id="mealFat" min="0" step="0.1" placeholder="g" class="w-full bg-zinc-900 border border-line rounded-lg px-2 py-1.5 text-white num" /></div>
-              <div><label class="text-[10px] text-zinc-100">Fiber (g)</label><input type="number" id="mealFiber" min="0" step="0.1" placeholder="g" class="w-full bg-zinc-900 border border-line rounded-lg px-2 py-1.5 text-white num" /></div>
-              <div><label class="text-[10px] text-zinc-400">Sat Fat (g)</label><input type="number" id="mealSat" min="0" step="0.1" placeholder="g" class="w-full bg-zinc-900 border border-line rounded-lg px-2 py-1.5 text-white num" /></div>
-            </div>
-            <div class="flex items-center justify-between pt-1">
-              <span class="text-[11px] text-zinc-400">Leave Calories blank to auto-calc (4P + 4C + 9F).</span>
-              <button type="submit" class="px-4 py-2 rounded-xl bg-zinc-700 hover:bg-zinc-200 text-white font-bold text-xs transition">Add Entry</button>
-            </div>
-          </form>
-
-          <!-- Today's Entries -->
-          <div class="pt-2 border-t border-line">
-            <h4 class="text-xs font-bold text-zinc-400 uppercase tracking-wider mb-2">Logged Meals</h4>
-            <div id="mealLogList" class="space-y-2 max-h-72 overflow-y-auto scrollbar-thin pr-1"></div>
+      <!-- AI Food Scanner + Natural Language Quick Log (Dribbble Food Scanner UX) -->
+      <div class="rounded-2xl bg-panel border border-red-600/30 p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm font-extrabold text-white flex items-center gap-2">
+              <i data-lucide="scan-line" class="w-4 h-4 text-red-500"></i>
+              <span>Fast Log: Photo Scan or Describe Meal</span>
+            </h3>
+            <p class="text-[11px] text-zinc-400">Snap a plate/nutrition label or type naturally — uses your Gemini API key with auto-fallback.</p>
           </div>
+          <select id="aiFoodSlot" class="bg-zinc-900 border border-line rounded-xl px-2.5 py-1.5 text-xs font-semibold text-white outline-none focus:border-red-500">
+            <option>Breakfast</option>
+            <option>Pre-Workout</option>
+            <option>Lunch</option>
+            <option>Post-Workout</option>
+            <option>Dinner</option>
+            <option>Snack</option>
+          </select>
         </div>
 
-        <!-- Quick-Add Library + Supplements -->
+        <div class="flex flex-col sm:flex-row gap-2">
+          <label class="px-4 py-2.5 rounded-xl bg-red-600 hover:bg-red-500 text-xs font-bold text-white flex items-center justify-center gap-2 cursor-pointer transition shrink-0">
+            <i data-lucide="camera" class="w-4 h-4"></i>
+            <span>Scan Meal Photo</span>
+            <input type="file" id="foodPhotoInput" accept="image/*" capture="environment" class="hidden" />
+          </label>
+          <form id="aiDescribeMealForm" class="flex-1 flex gap-2">
+            <input type="text" id="aiDescribeMealInput" placeholder="e.g. 2 eggs, 2 sourdough toast, 1 tbsp butter, black coffee" class="flex-1 min-w-0 bg-zinc-900 border border-line rounded-xl px-3 py-2 text-xs text-white placeholder-zinc-500 outline-none focus:border-red-500" />
+            <button type="submit" id="aiDescribeMealBtn" class="px-4 py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-line text-xs font-bold text-white shrink-0 transition">Estimate</button>
+          </form>
+        </div>
+
+        <div id="aiFoodScanStatus" class="hidden text-[11px] text-zinc-300 flex items-center gap-2"></div>
+        <div id="aiFoodScanResult" class="hidden rounded-xl bg-card border border-line p-3 space-y-2.5"></div>
+      </div>
+
+      <!-- Grouped Meal Slots (MacroFactor-Style) + Search & Manual Entry -->
+      <div class="grid grid-cols-1 lg:grid-cols-5 gap-4">
+        <div class="lg:col-span-3 space-y-4">
+          <!-- Grouped Meal Slots -->
+          <div class="rounded-2xl bg-panel border border-line p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold text-white flex items-center gap-2"><i data-lucide="layers" class="w-4 h-4 text-zinc-200"></i>Daily Meal Log</h3>
+              <span class="text-[10px] text-zinc-400">BBM MPS goal: ~25–30g+ protein/meal</span>
+            </div>
+            <div id="mealLogList" class="space-y-2.5"></div>
+          </div>
+
+          <!-- Collapsible Manual Entry -->
+          <details class="rounded-2xl bg-panel border border-line p-4 group" id="manualMealDetails">
+            <summary class="text-sm font-bold text-white flex items-center justify-between cursor-pointer list-none">
+              <span class="flex items-center gap-2"><i data-lucide="plus-circle" class="w-4 h-4 text-red-500"></i>Manual Entry / Custom Macros</span>
+              <i data-lucide="chevron-down" class="w-4 h-4 text-zinc-400 transition group-open:rotate-180"></i>
+            </summary>
+            <form id="mealForm" class="space-y-2.5 pt-3 mt-3 border-t border-line">
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <input type="text" id="mealName" required placeholder="Food or meal name" class="sm:col-span-2 bg-zinc-900 border border-line rounded-xl px-3 py-2 text-xs text-white outline-none focus:border-red-500" />
+                <select id="mealSlot" class="bg-zinc-900 border border-line rounded-xl px-3 py-2 text-xs text-white outline-none focus:border-red-500">
+                  <option>Breakfast</option>
+                  <option>Pre-Workout</option>
+                  <option>Lunch</option>
+                  <option>Post-Workout</option>
+                  <option>Dinner</option>
+                  <option>Snack</option>
+                </select>
+              </div>
+              <div class="grid grid-cols-3 sm:grid-cols-6 gap-2">
+                <div><label class="text-[10px] text-zinc-400">Calories</label><input type="number" id="mealCal" min="0" placeholder="kcal" class="w-full bg-zinc-900 border border-line rounded-lg px-2 py-1.5 text-xs text-white num" /></div>
+                <div><label class="text-[10px] text-zinc-100">Protein (g)</label><input type="number" id="mealPro" min="0" step="0.1" placeholder="g" class="w-full bg-zinc-900 border border-line rounded-lg px-2 py-1.5 text-xs text-white num" /></div>
+                <div><label class="text-[10px] text-red-400">Carbs (g)</label><input type="number" id="mealCarb" min="0" step="0.1" placeholder="g" class="w-full bg-zinc-900 border border-line rounded-lg px-2 py-1.5 text-xs text-white num" /></div>
+                <div><label class="text-[10px] text-zinc-400">Fat (g)</label><input type="number" id="mealFat" min="0" step="0.1" placeholder="g" class="w-full bg-zinc-900 border border-line rounded-lg px-2 py-1.5 text-xs text-white num" /></div>
+                <div><label class="text-[10px] text-zinc-300">Fiber (g)</label><input type="number" id="mealFiber" min="0" step="0.1" placeholder="g" class="w-full bg-zinc-900 border border-line rounded-lg px-2 py-1.5 text-xs text-white num" /></div>
+                <div><label class="text-[10px] text-zinc-400">Sat Fat (g)</label><input type="number" id="mealSat" min="0" step="0.1" placeholder="g" class="w-full bg-zinc-900 border border-line rounded-lg px-2 py-1.5 text-xs text-white num" /></div>
+              </div>
+              <div class="flex items-center justify-between pt-1">
+                <span class="text-[11px] text-zinc-400">Leave Calories blank to auto-calc (4P + 4C + 9F).</span>
+                <button type="submit" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white font-bold text-xs transition">Add Entry</button>
+              </div>
+            </form>
+          </details>
+        </div>
+
+        <!-- Food Search + Recent/Favorites + Supplements -->
         <div class="lg:col-span-2 space-y-4">
           <div class="rounded-2xl bg-panel border border-line p-4 space-y-2.5">
             <div class="flex items-center justify-between">
@@ -457,7 +516,7 @@
               </select>
             </div>
             <div class="flex items-center justify-between gap-2">
-              <span id="foodSearchStatus" class="text-[10px] text-zinc-400">50+ built-in foods • instant filter</span>
+              <span id="foodSearchStatus" class="text-[10px] text-zinc-400">53 built-in foods • instant offline search</span>
               <button id="foodSearchOnlineBtn" type="button" class="text-[10px] font-bold text-red-400 hover:text-red-300 flex items-center gap-1"><i data-lucide="globe" class="w-3 h-3"></i>Search Online</button>
             </div>
             <div id="quickFoodGrid" class="grid grid-cols-1 gap-1.5 max-h-64 overflow-y-auto scrollbar-thin pr-1"></div>
@@ -473,17 +532,20 @@
         </div>
       </div>
 
-      <!-- Profile & TDEE Macro Calculator (Mifflin-St. Jeor) -->
+      <!-- Adaptive Expenditure & Barbell Medicine Profile -->
       <div class="rounded-2xl bg-panel border border-line p-4 sm:p-5 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h3 class="text-sm font-bold text-white flex items-center gap-2"><i data-lucide="sliders" class="w-4 h-4 text-zinc-200"></i>Your Dietitian Profile &amp; TDEE Targets</h3>
-            <p class="text-[11px] text-zinc-400">Uses Mifflin-St. Jeor + Barbell Medicine Weight Management Reference (PDF p. 32–36)</p>
+            <h3 class="text-sm font-bold text-white flex items-center gap-2"><i data-lucide="sliders" class="w-4 h-4 text-red-400"></i>Adaptive Diet Profile &amp; BBM Targets</h3>
+            <p class="text-[11px] text-zinc-400">Calories First, Macros Second • Adapts from logged weight &amp; intake trends</p>
           </div>
-          <span id="goalAdviceBadge" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-zinc-800 text-zinc-200 border border-line">BMI: —</span>
+          <div class="flex items-center gap-2">
+            <span id="adaptiveTdeeBadge" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-zinc-900 text-zinc-300 border border-line">Adaptive TDEE: Collecting data</span>
+            <span id="goalAdviceBadge" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-zinc-800 text-zinc-200 border border-line">BMI: —</span>
+          </div>
         </div>
 
-        <form id="profileForm" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3">
+        <form id="profileForm" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3">
           <div>
             <label class="block text-[10px] font-semibold text-zinc-400 mb-1">Sex</label>
             <select id="profSex" class="w-full bg-zinc-900 border border-line rounded-xl px-2.5 py-2 text-white text-xs">
@@ -525,16 +587,24 @@
               <option value="gain">Gain (+250)</option>
             </select>
           </div>
-          <div class="col-span-2 sm:col-span-4 lg:col-span-5 flex flex-wrap items-center gap-3 pt-1">
+          <div>
+            <label class="block text-[10px] font-semibold text-zinc-400 mb-1">Diet Pattern</label>
+            <select id="profPattern" class="w-full bg-zinc-900 border border-line rounded-xl px-2.5 py-2 text-white text-xs">
+              <option value="balanced">Balanced (40% C)</option>
+              <option value="lowcarb">Low Carb (20% C)</option>
+              <option value="highcarb">Higher Carb (55% C)</option>
+            </select>
+          </div>
+          <div class="col-span-2 sm:col-span-4 lg:col-span-6 flex flex-wrap items-center gap-3 pt-1">
             <label class="text-xs text-zinc-300 font-semibold flex items-center gap-2">
               Protein Target:
-              <input type="range" id="profProteinGkg" min="1.4" max="2.2" step="0.1" class="accent-zinc-300" />
-              <span class="num font-bold text-zinc-200" id="profProteinGkgLabel">1.6 g/kg</span>
+              <input type="range" id="profProteinGkg" min="1.4" max="2.2" step="0.1" class="accent-red-500" />
+              <span class="num font-bold text-white" id="profProteinGkgLabel">1.6 g/kg</span>
             </label>
             <span class="text-[11px] text-zinc-400" id="profMacroPreview">TDEE: — • Target: —</span>
           </div>
           <div class="col-span-2 sm:col-span-4 lg:col-span-2 flex justify-end">
-            <button type="submit" class="w-full sm:w-auto px-4 py-2 rounded-xl bg-zinc-700 hover:bg-zinc-200 text-white font-bold text-xs transition">Save &amp; Recalculate</button>
+            <button type="submit" class="w-full sm:w-auto px-4 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white font-bold text-xs transition">Save &amp; Recalculate</button>
           </div>
         </form>
       </div>
@@ -993,7 +1063,8 @@
           waistIn: 34,
           activity: 1.55,
           goal: 'maintain',
-          proteinGkg: 1.6
+          proteinGkg: 1.6,
+          pattern: 'balanced'
         },
         customNames: {},     // key: "w1-d1-s1" -> custom exercise name
         workoutLogs: {},     // key: "w1-d1-s1" -> [{weight, reps, rpe}] (stored in user's display unit at log time or normalized to lb)
@@ -1105,6 +1176,23 @@
       return state.profile.weightLb || 190;
     }
 
+    function calcAdaptiveTdee() {
+      // MacroFactor-inspired simple trend expenditure estimate from real logged data
+      const ws = (state.weights || []).slice().sort((a, b) => a.date.localeCompare(b.date));
+      const mealDates = Object.keys(state.meals || {}).filter(d => (state.meals[d] || []).length > 0).sort();
+      if (ws.length < 2 || mealDates.length < 3) return null;
+      const first = ws[0], last = ws[ws.length - 1];
+      const days = Math.max(1, Math.round((new Date(last.date + 'T12:00:00') - new Date(first.date + 'T12:00:00')) / 86400000));
+      if (days < 3) return null;
+      const recentMeals = mealDates.slice(-14);
+      const avgCal = recentMeals.reduce((sum, d) => sum + (state.meals[d] || []).reduce((s, m) => s + (Number(m.cal) || 0), 0), 0) / recentMeals.length;
+      if (avgCal < 800) return null;
+      const weightDeltaLb = (Number(last.weightLb) || 0) - (Number(first.weightLb) || 0);
+      const est = Math.round(avgCal - (weightDeltaLb * 3500) / days);
+      if (est < 1200 || est > 5500) return null;
+      return { tdee: est, avgCal: Math.round(avgCal), days, deltaLb: round1(weightDeltaLb) };
+    }
+
     function getMacroTargets() {
       const p = state.profile;
       const wKg = getLatestWeightLb() * LB_TO_KG;
@@ -1112,16 +1200,30 @@
       const age = p.age || 32;
       const base = (10 * wKg) + (6.25 * hCm) - (5 * age);
       const ree = p.sex === 'female' ? base - 161 : base + 5;
-      const tdee = Math.round(ree * (p.activity || 1.55));
+      const mifflinTdee = Math.round(ree * (p.activity || 1.55));
+      const adaptive = calcAdaptiveTdee();
+      const tdee = adaptive ? adaptive.tdee : mifflinTdee;
       let targetCal = tdee;
       if (p.goal === 'lose') targetCal = Math.max(1200, tdee - 400);
       if (p.goal === 'gain') targetCal = tdee + 250;
       const proG = Math.round(wKg * (p.proteinGkg || 1.6));
-      const fatCal = Math.round(targetCal * 0.27);
-      const fatG = Math.round(fatCal / 9);
-      const carbG = Math.max(80, Math.round((targetCal - proG * 4 - fatG * 9) / 4));
+      // Barbell Medicine dietary pattern (Calories First, Macros Second)
+      const pattern = p.pattern || 'balanced';
+      let carbShare = 0.40;
+      if (pattern === 'lowcarb') carbShare = 0.20;
+      if (pattern === 'highcarb') carbShare = 0.55;
+      let carbG = Math.round((targetCal * carbShare) / 4);
+      let fatG = Math.round((targetCal - proG * 4 - carbG * 4) / 9);
+      if (fatG < 45) {
+        fatG = 45;
+        carbG = Math.max(60, Math.round((targetCal - proG * 4 - fatG * 9) / 4));
+      }
       const bmi = wKg / Math.pow(hCm / 100, 2);
-      return { tdee, targetCal, proG, carbG, fatG, fiberG: 32, satFatMaxG: Math.round((targetCal * 0.10) / 9), bmi: round1(bmi), wKg };
+      return {
+        tdee, mifflinTdee, isAdaptive: !!adaptive, adaptiveInfo: adaptive,
+        targetCal, proG, carbG, fatG, pattern,
+        fiberG: 32, satFatMaxG: Math.round((targetCal * 0.10) / 9), bmi: round1(bmi), wKg
+      };
     }
 
     function getWeekTotals(weekNum) {
@@ -1598,45 +1700,86 @@
     // TAB 3: NUTRITION & DIETITIAN
     // =========================================================================
     let macroChart = null;
+    const MEAL_SLOTS = ['Breakfast', 'Pre-Workout', 'Lunch', 'Post-Workout', 'Dinner', 'Snack'];
+
+    function openManualSlot(slotName) {
+      const det = document.getElementById('manualMealDetails');
+      if (det) det.open = true;
+      const sel = document.getElementById('mealSlot');
+      if (sel) sel.value = slotName;
+      const nameInp = document.getElementById('mealName');
+      if (nameInp) nameInp.focus();
+    }
+
     function renderNutrition() {
       const date = state.nutritionDate || TODAY;
       document.getElementById('nutritionDate').value = date;
       const targets = getMacroTargets();
       const meals = state.meals[date] || [];
       const tot = meals.reduce((a, m) => ({
-        cal: a.cal + (m.cal || 0),
-        pro: a.pro + (m.pro || 0),
-        carb: a.carb + (m.carb || 0),
-        fat: a.fat + (m.fat || 0),
-        fiber: a.fiber + (m.fiber || 0),
-        sat: a.sat + (m.sat || 0)
+        cal: a.cal + (Number(m.cal) || 0),
+        pro: a.pro + (Number(m.pro) || 0),
+        carb: a.carb + (Number(m.carb) || 0),
+        fat: a.fat + (Number(m.fat) || 0),
+        fiber: a.fiber + (Number(m.fiber) || 0),
+        sat: a.sat + (Number(m.sat) || 0)
       }), { cal: 0, pro: 0, carb: 0, fat: 0, fiber: 0, sat: 0 });
+
+      const rem = targets.targetCal - Math.round(tot.cal);
+      document.getElementById('nutHeroLabel').textContent = rem >= 0 ? 'Calories Remaining' : 'Calories Over Target';
+      const heroEl = document.getElementById('nutHeroRemaining');
+      heroEl.textContent = Math.abs(rem).toLocaleString();
+      heroEl.className = `text-4xl font-black num leading-none ${rem >= 0 ? 'text-white' : 'text-red-400'}`;
+      document.getElementById('nutHeroSub').textContent = `${Math.round(tot.cal).toLocaleString()} eaten • ${targets.targetCal.toLocaleString()} target`;
+      document.getElementById('nutTdeeSourceBadge').textContent = targets.isAdaptive ? `Adaptive TDEE: ${targets.tdee.toLocaleString()}` : `Mifflin Est.: ${targets.tdee.toLocaleString()}`;
 
       document.getElementById('nutCalText').textContent = `${Math.round(tot.cal).toLocaleString()} / ${targets.targetCal.toLocaleString()} kcal`;
       document.getElementById('nutCalBar').style.width = `${Math.min(100, (tot.cal / targets.targetCal) * 100)}%`;
-      document.getElementById('nutProText').textContent = `${Math.round(tot.pro)}/${targets.proG}g`;
+      document.getElementById('nutProText').textContent = `${Math.round(tot.pro)} / ${targets.proG}g`;
       document.getElementById('nutProBar').style.width = `${Math.min(100, (tot.pro / targets.proG) * 100)}%`;
-      document.getElementById('nutCarbText').textContent = `${Math.round(tot.carb)}/${targets.carbG}g`;
+      document.getElementById('nutCarbText').textContent = `${Math.round(tot.carb)} / ${targets.carbG}g`;
       document.getElementById('nutCarbBar').style.width = `${Math.min(100, (tot.carb / targets.carbG) * 100)}%`;
-      document.getElementById('nutFatText').textContent = `${Math.round(tot.fat)}/${targets.fatG}g`;
+      document.getElementById('nutFatText').textContent = `${Math.round(tot.fat)} / ${targets.fatG}g`;
       document.getElementById('nutFatBar').style.width = `${Math.min(100, (tot.fat / targets.fatG) * 100)}%`;
-      document.getElementById('nutFiberText').textContent = `${round1(tot.fiber)}g`;
+      document.getElementById('nutFiberText').textContent = `${round1(tot.fiber)}/${targets.fiberG}g`;
       const satPct = tot.cal > 0 ? Math.round(((tot.sat * 9) / tot.cal) * 100) : 0;
       document.getElementById('nutSatFatText').textContent = `${round1(tot.sat)}g (${satPct}%)`;
 
-      // Dietitian dynamic feedback
+      // Adaptive TDEE badge in profile card
+      const adaptBadge = document.getElementById('adaptiveTdeeBadge');
+      if (adaptBadge) {
+        adaptBadge.textContent = targets.isAdaptive
+          ? `Adaptive TDEE: ${targets.tdee.toLocaleString()} kcal (${targets.adaptiveInfo.deltaLb >= 0 ? '+' : ''}${targets.adaptiveInfo.deltaLb} lb / ${targets.adaptiveInfo.days}d)`
+          : 'Adaptive TDEE: Log 3+ days & 2+ weigh-ins';
+      }
+      const patSel = document.getElementById('profPattern');
+      if (patSel) patSel.value = state.profile.pattern || 'balanced';
+
+      // Count MPS protein hits (>=25g protein in a meal slot)
+      const bySlot = {};
+      MEAL_SLOTS.forEach(s => { bySlot[s] = []; });
+      meals.forEach(m => {
+        const s = MEAL_SLOTS.includes(m.slot) ? m.slot : 'Snack';
+        bySlot[s].push(m);
+      });
+      const mpsHits = MEAL_SLOTS.filter(s => bySlot[s].reduce((a, m) => a + (Number(m.pro) || 0), 0) >= 25).length;
+      const mpsEl = document.getElementById('nutMpsSummary');
+      if (mpsEl) {
+        mpsEl.textContent = `MPS hits: ${mpsHits}/3+`;
+        mpsEl.className = `px-2.5 py-1 rounded-full border text-[10px] font-bold shrink-0 ${mpsHits >= 3 ? 'bg-emerald-500/15 border-emerald-500/35 text-emerald-300' : 'bg-zinc-800 border-line text-zinc-200'}`;
+      }
+
+      // Dietitian dynamic feedback (BBM + MacroFactor)
       let msg = '';
       if (meals.length === 0) {
-        msg = `Today's target: ${targets.targetCal.toLocaleString()} kcal (${targets.proG}g P / ${targets.carbG}g C / ${targets.fatG}g F). Aim for 3–5 meals spaced 3–5 hours apart, with a pre-workout meal 1–4h prior.`;
+        msg = `Calories first (${targets.targetCal.toLocaleString()} kcal), protein second (${targets.proG}g). Aim for 3–4 meals with ≥25–30g quality protein spaced 3–5h apart.`;
       } else {
-        const rem = targets.targetCal - Math.round(tot.cal);
         const remP = Math.max(0, targets.proG - Math.round(tot.pro));
         msg = rem >= 0
           ? `${rem.toLocaleString()} kcal remaining (${remP}g protein left). `
-          : `${Math.abs(rem).toLocaleString()} kcal over target today. `;
-        if (tot.fiber < 30) msg += `Add ${Math.round(30 - tot.fiber)}g+ fiber from fruit, oats, beans, or veggies. `;
-        if (satPct > 10) msg += `Saturated fat is ${satPct}% (aim ≤10% of kcal).`;
-        else msg += `Saturated fat is within the ≤10% guideline.`;
+          : `${Math.abs(rem).toLocaleString()} kcal over target — no crash-cutting tomorrow, just return to normal target. `;
+        if (tot.fiber < 30) msg += `Add ${Math.round(30 - tot.fiber)}g+ fiber (oats, berries, beans, veggies). `;
+        if (satPct > 10) msg += `Sat fat is ${satPct}% (aim ≤10%).`;
       }
       document.getElementById('dietitianFeedbackText').textContent = msg;
 
@@ -1647,38 +1790,52 @@
       macroChart = new Chart(ctx, {
         type: 'doughnut',
         data: {
-          labels: hasData ? ['Protein kcal', 'Carbs kcal', 'Fat kcal'] : ['Protein Target', 'Carbs Target', 'Fat Target'],
+          labels: hasData ? ['Protein', 'Carbs', 'Fat'] : ['P Target', 'C Target', 'F Target'],
           datasets: [{
             data: hasData ? [tot.pro * 4, tot.carb * 4, tot.fat * 9] : [targets.proG * 4, targets.carbG * 4, targets.fatG * 9],
-            backgroundColor: ['#E4E4E7', '#DC2626', '#52525B'],
+            backgroundColor: ['#F4F4F5', '#DC2626', '#71717A'],
             borderWidth: 0
           }]
         },
         options: {
           responsive: true,
           maintainAspectRatio: false,
-          cutout: '68%',
+          cutout: '70%',
           plugins: {
-            legend: { position: 'bottom', labels: { color: '#CBD5E1', boxWidth: 10, font: { size: 11 } } }
+            legend: { position: 'bottom', labels: { color: '#CBD5E1', boxWidth: 10, font: { size: 10 } } }
           }
         }
       });
 
-      // Logged meals list
-      document.getElementById('mealLogList').innerHTML = meals.length === 0
-        ? `<div class="text-xs text-zinc-500 text-center py-4">No meals logged for ${date}. Use the form or Quick-Add Staples.</div>`
-        : meals.map(m => `
-          <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-zinc-900/70 border border-line">
-            <div class="min-w-0">
-              <div class="flex items-center gap-2">
-                <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-zinc-700/15 text-zinc-100">${escapeHtml(m.slot)}</span>
-                <span class="text-xs font-bold text-white truncate">${escapeHtml(m.name)}</span>
+      // Grouped Meal Slot Cards
+      document.getElementById('mealLogList').innerHTML = MEAL_SLOTS.map(slot => {
+        const items = bySlot[slot];
+        const sCal = Math.round(items.reduce((a, m) => a + (Number(m.cal) || 0), 0));
+        const sPro = round1(items.reduce((a, m) => a + (Number(m.pro) || 0), 0));
+        const sCarb = round1(items.reduce((a, m) => a + (Number(m.carb) || 0), 0));
+        const sFat = round1(items.reduce((a, m) => a + (Number(m.fat) || 0), 0));
+        const mpsOk = sPro >= 25;
+        return `
+          <div class="rounded-xl bg-card border border-line overflow-hidden">
+            <div class="px-3 py-2 flex items-center justify-between gap-2 bg-zinc-900/70">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="text-xs font-extrabold text-white">${slot}</span>
+                ${items.length ? `<span class="text-[10px] num text-zinc-400">${sCal} kcal • P:${sPro}g C:${sCarb}g F:${sFat}g</span>` : `<span class="text-[10px] text-zinc-500">Empty</span>`}
+                ${mpsOk ? `<span class="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 text-[9px] font-bold">MPS ✓</span>` : ''}
               </div>
-              <div class="text-[11px] text-zinc-400 num mt-0.5">${Math.round(m.cal)} kcal • P:${round1(m.pro)}g C:${round1(m.carb)}g F:${round1(m.fat)}g • Fib:${round1(m.fiber || 0)}g</div>
+              <button type="button" onclick="openManualSlot('${slot}')" class="px-2 py-0.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-[10px] font-bold text-zinc-200">+ Add</button>
             </div>
-            <button onclick="deleteMeal('${m.id}')" class="p-1.5 text-zinc-500 hover:text-red-500"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+            ${items.length ? `<div class="divide-y divide-line">${items.map(m => `
+              <div class="px-3 py-2 flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="text-xs font-semibold text-zinc-100 truncate">${escapeHtml(m.name)}</div>
+                  <div class="text-[10px] text-zinc-400 num">${Math.round(m.cal)} kcal • P:${round1(m.pro)}g C:${round1(m.carb)}g F:${round1(m.fat)}g • Fib:${round1(m.fiber || 0)}g</div>
+                </div>
+                <button onclick="deleteMeal('${m.id}')" class="p-1 text-zinc-500 hover:text-red-500 shrink-0"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+              </div>`).join('')}</div>` : ''}
           </div>
-        `).join('');
+        `;
+      }).join('');
 
       renderFoodSearchResults();
 
@@ -2402,10 +2559,11 @@
 
       const online = navigator.onLine;
       const hasKey = !!(state.ai && state.ai.apiKey && state.ai.apiKey.trim());
+      const sBtn = document.getElementById('aiSyncBtn');
+      if (sBtn) sBtn.innerHTML = aiSyncInFlight ? '<i data-lucide="x" class="w-3.5 h-3.5"></i><span>Cancel</span>' : '<i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i><span>Sync &amp; Coach Me</span>';
       if (aiSyncInFlight) {
         dot.className = 'w-2 h-2 rounded-full bg-amber-400 animate-pulse';
         txt.textContent = 'Syncing…';
-        sub.textContent = 'Sending queued logs to your AI Coach…';
       } else if (!online) {
         dot.className = 'w-2 h-2 rounded-full bg-amber-500';
         txt.textContent = pending ? `Offline • ${pending} queued` : 'Offline';
@@ -2512,51 +2670,89 @@
       ].filter(Boolean).join('\n\n');
     }
 
-    async function callGeminiCoach(userContent) {
+    let aiAbortCtrl = null;
+    const FALLBACK_MODELS = ['gemini-3.5-flash-lite', 'gemini-4-hydrogen', 'gemini-3.1-flash-lite', 'gemini-2.5-flash', 'gemini-3.8-flash'];
+
+    function getModelChain() {
+      const primary = getActiveAiModel();
+      return [primary, ...FALLBACK_MODELS.filter(m => m !== primary)];
+    }
+
+    async function callGeminiRaw(body, modelChain, onAttempt) {
       const apiKey = (state.ai.apiKey || '').trim();
-      if (!apiKey) throw new Error('NO_KEY');
-      if (!navigator.onLine) throw new Error('OFFLINE');
+      if (!apiKey) throw new Error('No API key set. Open Setup & Train first.');
+      if (!navigator.onLine) throw new Error('Offline.');
 
-      const model = getActiveAiModel();
-      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+      const chain = modelChain || getModelChain();
+      let lastErr = '';
+      for (let i = 0; i < chain.length; i++) {
+        const model = chain[i];
+        if (onAttempt) onAttempt(model, i, chain.length);
+        const ctrl = new AbortController();
+        aiAbortCtrl = ctrl;
+        const timer = setTimeout(() => ctrl.abort('TIMEOUT'), 15000);
+        try {
+          const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+          const res = await fetch(endpoint, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            signal: ctrl.signal,
+            body: JSON.stringify(body)
+          });
+          clearTimeout(timer);
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) {
+            const msg = (data && data.error && data.error.message) ? data.error.message : `HTTP ${res.status}`;
+            lastErr = `${model}: ${msg}`;
+            const retryable = [404, 429, 500, 502, 503, 504].includes(res.status) || /high demand|overload|unavailable|not found|quota/i.test(msg);
+            if (retryable && i < chain.length - 1) continue;
+            throw new Error(msg);
+          }
+          const parts = (((data.candidates || [])[0] || {}).content || {}).parts;
+          const text = Array.isArray(parts) ? parts.map(p => p.text || '').join('').trim() : '';
+          if (!text) {
+            lastErr = `${model}: Empty response`;
+            if (i < chain.length - 1) continue;
+            throw new Error('Empty response from Gemini API.');
+          }
+          return { text, model };
+        } catch (err) {
+          clearTimeout(timer);
+          if (err && err.name === 'AbortError') {
+            if (ctrl.signal.reason === 'USER_CANCEL') throw new Error('Cancelled.');
+            lastErr = `${model}: timed out (15s)`;
+            if (i < chain.length - 1) continue;
+            throw new Error('All models timed out. Check your connection.');
+          }
+          lastErr = err.message || lastErr;
+          if (i < chain.length - 1 && /high demand|overload|failed to fetch|network|timeout/i.test(lastErr)) continue;
+          throw new Error(lastErr);
+        } finally {
+          if (aiAbortCtrl === ctrl) aiAbortCtrl = null;
+        }
+      }
+      throw new Error(lastErr || 'All fallback models failed.');
+    }
 
-      // Include recent history (last 8 non-system turns)
+    async function callGeminiCoach(userContent) {
       const recent = (state.ai.messages || [])
         .filter(m => m.role === 'user' || m.role === 'coach')
         .slice(-8)
-        .map(m => ({
-          role: m.role === 'coach' ? 'model' : 'user',
-          parts: [{ text: m.text }]
-        }));
+        .map(m => ({ role: m.role === 'coach' ? 'model' : 'user', parts: [{ text: m.text }] }));
 
       const snapshot = buildLiveCoachSnapshot();
       const contents = [
         ...recent,
-        {
-          role: 'user',
-          parts: [{ text: `[LIVE APP SNAPSHOT]\n${snapshot}\n\n[USER / SYNC UPDATE]\n${userContent}` }]
-        }
+        { role: 'user', parts: [{ text: `[LIVE APP SNAPSHOT]\n${snapshot}\n\n[USER / SYNC UPDATE]\n${userContent}` }] }
       ];
-
-      const res = await fetch(endpoint, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          systemInstruction: { parts: [{ text: buildSystemPrompt() }] },
-          contents,
-          generationConfig: { temperature: 0.85, maxOutputTokens: 700 }
-        })
+      return callGeminiRaw({
+        systemInstruction: { parts: [{ text: buildSystemPrompt() }] },
+        contents,
+        generationConfig: { temperature: 0.85, maxOutputTokens: 700 }
+      }, getModelChain(), (model, idx, total) => {
+        const sub = document.getElementById('aiSubStatus');
+        if (sub) sub.textContent = idx === 0 ? `Contacting ${model}…` : `Busy — trying backup (${idx + 1}/${total}): ${model}…`;
       });
-
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        const msg = (data && data.error && data.error.message) ? data.error.message : `HTTP ${res.status}`;
-        throw new Error(msg);
-      }
-      const reply = (((data.candidates || [])[0] || {}).content || {}).parts;
-      const text = Array.isArray(reply) ? reply.map(p => p.text || '').join('').trim() : '';
-      if (!text) throw new Error('Empty response from Gemini API.');
-      return text;
     }
 
     function renderAiQueue() {
@@ -2605,7 +2801,7 @@
         return `
           <div class="flex justify-start">
             <div class="max-w-[90%] rounded-2xl rounded-tl-sm bg-card border border-line px-3.5 py-2.5 text-xs text-zinc-200 leading-relaxed space-y-1">
-              <div class="text-[10px] font-bold uppercase tracking-wider text-red-400">PB II Coach</div>
+              <div class="text-[10px] font-bold uppercase tracking-wider text-red-400">PB II Coach${m.model ? ` • ${escHtml(m.model)}` : ''}</div>
               <div>${fmtSimpleMarkdown(m.text)}</div>
             </div>
           </div>
@@ -2707,12 +2903,11 @@
       renderAiChat();
 
       try {
-        const reply = await callGeminiCoach(promptParts.join('\n\n'));
-        // Clear queued flags & queue upon success
+        const out = await callGeminiCoach(promptParts.join('\n\n'));
         state.ai.messages.forEach(m => { if (m.queued) m.queued = false; });
         state.ai.queue = [];
         state.ai.lastSyncAt = new Date().toISOString();
-        state.ai.messages.push({ id: 'c_' + Date.now(), role: 'coach', text: reply, ts: state.ai.lastSyncAt });
+        state.ai.messages.push({ id: 'c_' + Date.now(), role: 'coach', text: out.text, model: out.model, ts: state.ai.lastSyncAt });
         if (state.ai.messages.length > 60) state.ai.messages = state.ai.messages.slice(-60);
         saveState();
         toast('AI Coach synced!');
@@ -2750,8 +2945,8 @@
       if (!state.ai.apiKey) return toast('Paste your Gemini API key first.');
       try {
         toast('Testing API key…');
-        const reply = await callGeminiCoach('Reply with one short, punchy gym one-liner confirming you are online and ready to coach.');
-        state.ai.messages.push({ id: 'c_' + Date.now(), role: 'coach', text: reply, ts: new Date().toISOString() });
+        const out = await callGeminiCoach('Reply with one short, punchy gym one-liner confirming you are online and ready to coach.');
+        state.ai.messages.push({ id: 'c_' + Date.now(), role: 'coach', text: out.text, model: out.model, ts: new Date().toISOString() });
         state.ai.lastSyncAt = new Date().toISOString();
         saveState();
         aiSetupOpen = false;
@@ -2762,6 +2957,7 @@
       }
     });
     document.getElementById('aiSyncBtn').addEventListener('click', () => {
+      if (aiSyncInFlight && aiAbortCtrl) { aiAbortCtrl.abort('USER_CANCEL'); aiSyncInFlight = false; updateAiBadges(); toast('Sync cancelled.'); return; }
       saveAiSetupFromUI();
       syncAiQueue('');
     });
@@ -2810,6 +3006,135 @@
     window.addEventListener('offline', () => {
       updateAiBadges();
       toast('Offline mode — logs will queue for sync.');
+    });
+
+
+
+    // =========================================================================
+    // AI FOOD SCANNER (PHOTO VISION + NATURAL LANGUAGE QUICK LOG)
+    // =========================================================================
+    let pendingScannedFood = null;
+
+    function setFoodScanStatus(msg, isError) {
+      const el = document.getElementById('aiFoodScanStatus');
+      if (!el) return;
+      if (!msg) { el.classList.add('hidden'); return; }
+      el.classList.remove('hidden');
+      el.className = `text-[11px] flex items-center gap-2 ${isError ? 'text-red-400' : 'text-zinc-300'}`;
+      el.textContent = msg;
+    }
+
+    function renderFoodScanPreview(item, modelUsed) {
+      pendingScannedFood = item;
+      const box = document.getElementById('aiFoodScanResult');
+      if (!box) return;
+      box.classList.remove('hidden');
+      box.innerHTML = `
+        <div class="flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="text-xs font-extrabold text-white truncate">${escHtml(item.name)}</div>
+            <div class="text-[10px] text-zinc-400">Estimated via ${escHtml(modelUsed || 'AI')} • edit numbers if needed</div>
+          </div>
+          <button type="button" id="aiScanDiscardBtn" class="text-[10px] text-zinc-400 hover:text-white">Dismiss</button>
+        </div>
+        <div class="grid grid-cols-3 sm:grid-cols-6 gap-1.5 text-[10px]">
+          <label class="text-zinc-400">kcal<input id="scanCal" type="number" value="${Math.round(item.cal || 0)}" class="w-full mt-0.5 bg-zinc-900 border border-line rounded-lg px-2 py-1 text-xs text-white num" /></label>
+          <label class="text-zinc-200">Pro (g)<input id="scanPro" type="number" step="0.1" value="${round1(item.pro || 0)}" class="w-full mt-0.5 bg-zinc-900 border border-line rounded-lg px-2 py-1 text-xs text-white num" /></label>
+          <label class="text-red-400">Carb (g)<input id="scanCarb" type="number" step="0.1" value="${round1(item.carb || 0)}" class="w-full mt-0.5 bg-zinc-900 border border-line rounded-lg px-2 py-1 text-xs text-white num" /></label>
+          <label class="text-zinc-400">Fat (g)<input id="scanFat" type="number" step="0.1" value="${round1(item.fat || 0)}" class="w-full mt-0.5 bg-zinc-900 border border-line rounded-lg px-2 py-1 text-xs text-white num" /></label>
+          <label class="text-zinc-300">Fib (g)<input id="scanFib" type="number" step="0.1" value="${round1(item.fiber || 0)}" class="w-full mt-0.5 bg-zinc-900 border border-line rounded-lg px-2 py-1 text-xs text-white num" /></label>
+          <label class="text-zinc-400">Sat (g)<input id="scanSat" type="number" step="0.1" value="${round1(item.sat || 0)}" class="w-full mt-0.5 bg-zinc-900 border border-line rounded-lg px-2 py-1 text-xs text-white num" /></label>
+        </div>
+        <div class="flex justify-end">
+          <button type="button" id="aiScanAddBtn" class="px-4 py-1.5 rounded-xl bg-red-600 hover:bg-red-500 text-xs font-bold text-white">+ Log to ${escHtml(document.getElementById('aiFoodSlot').value)}</button>
+        </div>
+      `;
+      document.getElementById('aiScanDiscardBtn').addEventListener('click', () => {
+        pendingScannedFood = null;
+        box.classList.add('hidden');
+      });
+      document.getElementById('aiScanAddBtn').addEventListener('click', () => {
+        const d = state.nutritionDate || TODAY;
+        if (!state.meals[d]) state.meals[d] = [];
+        const slot = document.getElementById('aiFoodSlot').value;
+        const cal = Number(document.getElementById('scanCal').value) || 0;
+        const pro = Number(document.getElementById('scanPro').value) || 0;
+        const carb = Number(document.getElementById('scanCarb').value) || 0;
+        const fat = Number(document.getElementById('scanFat').value) || 0;
+        const fiber = Number(document.getElementById('scanFib').value) || 0;
+        const sat = Number(document.getElementById('scanSat').value) || 0;
+        state.meals[d].push({ id: 'm_' + Date.now(), name: item.name, slot, cal, pro, carb, fat, fiber, sat });
+        enqueueAiEvent('meal', `Logged scanned meal: ${item.name} (${slot} — ${Math.round(cal)} kcal, ${round1(pro)}g P)`);
+        saveState();
+        pendingScannedFood = null;
+        box.classList.add('hidden');
+        setFoodScanStatus('');
+        renderNutrition();
+        if (window.lucide) lucide.createIcons();
+        toast(`Logged ${item.name}!`);
+      });
+    }
+
+    function parseJsonLoose(text) {
+      const m = text.match(/\{[\s\S]*\}/);
+      if (!m) throw new Error('Could not parse nutrition JSON.');
+      return JSON.parse(m[0]);
+    }
+
+    async function runFoodEstimate(parts) {
+      if (!state.ai || !state.ai.apiKey || !state.ai.apiKey.trim()) {
+        setFoodScanStatus('Add your free Gemini API key in AI → Setup & Train first.', true);
+        return;
+      }
+      setFoodScanStatus('Analyzing meal…');
+      try {
+        const out = await callGeminiRaw({
+          contents: [{ role: 'user', parts }],
+          generationConfig: { temperature: 0.2, maxOutputTokens: 350 }
+        }, getModelChain(), (m, idx, total) => {
+          setFoodScanStatus(idx === 0 ? `Analyzing with ${m}…` : `Busy — trying backup (${idx + 1}/${total}): ${m}…`);
+        });
+        const parsed = parseJsonLoose(out.text);
+        setFoodScanStatus('');
+        renderFoodScanPreview({
+          name: parsed.name || 'Scanned Meal',
+          cal: Number(parsed.cal) || Math.round((Number(parsed.pro) || 0) * 4 + (Number(parsed.carb) || 0) * 4 + (Number(parsed.fat) || 0) * 9),
+          pro: Number(parsed.pro) || 0,
+          carb: Number(parsed.carb) || 0,
+          fat: Number(parsed.fat) || 0,
+          fiber: Number(parsed.fiber) || 0,
+          sat: Number(parsed.sat) || 0
+        }, out.model);
+      } catch (err) {
+        setFoodScanStatus(`Scan failed: ${err.message}`, true);
+      }
+    }
+
+    document.getElementById('aiDescribeMealForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const text = document.getElementById('aiDescribeMealInput').value.trim();
+      if (!text) return;
+      runFoodEstimate([{
+        text: `Estimate nutrition for this meal realistically. Return ONLY valid JSON with keys: name (short string), cal (number), pro (g), carb (g), fat (g), fiber (g), sat (g saturated fat). Meal: "${text}"`
+      }]);
+    });
+
+    document.getElementById('foodPhotoInput').addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const dataUrl = String(reader.result || '');
+        const comma = dataUrl.indexOf(',');
+        const b64 = comma >= 0 ? dataUrl.slice(comma + 1) : dataUrl;
+        const mime = file.type || 'image/jpeg';
+        runFoodEstimate([
+          { text: 'Analyze this food photo or nutrition label and estimate total nutrition for the portion shown. Return ONLY valid JSON with keys: name (short string), cal (number), pro (g), carb (g), fat (g), fiber (g), sat (g saturated fat).' },
+          { inlineData: { mimeType: mime, data: b64 } }
+        ]);
+      };
+      reader.readAsDataURL(file);
+      e.target.value = '';
     });
 
 
